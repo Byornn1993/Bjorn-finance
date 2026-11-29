@@ -458,6 +458,17 @@ html[data-slide="prev"]::view-transition-new(page){animation-name:pgInL}
 @keyframes pgInL{from{transform:translateX(-100%)}}
 @keyframes pgOutL{to{transform:translateX(-100%)}}
 @keyframes pgOutR{to{transform:translateX(100%)}}
+/* v70: Meer-menu schuift op de gsm van onder naar boven (zie closeMore) */
+@media (max-width:899px) and (prefers-reduced-motion:no-preference){
+  .scrim.slide-in{animation:scrimIn .3s ease-out both}
+  .scrim.slide-in>.sheet{animation:sheetUp .38s cubic-bezier(.22,.8,.24,1) both}
+  .scrim.slide-out{animation:scrimOut .24s ease-in both;pointer-events:none}
+  .scrim.slide-out>.sheet{animation:sheetDown .24s cubic-bezier(.4,0,1,1) both}
+}
+@keyframes sheetUp{from{transform:translateY(100%)}}
+@keyframes sheetDown{to{transform:translateY(100%)}}
+@keyframes scrimIn{from{background-color:transparent}}
+@keyframes scrimOut{to{background-color:transparent}}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pvBlur"><feGaussianBlur stdDeviation="4"/></filter></svg>
 
@@ -1615,6 +1626,16 @@ function quickCats(t){
   const L=recentCats(t.type); if(!L.length)return '';
   return '<div class="qcats" role="group" aria-label="Recent gebruikte categorieën">'+L.map(c=>'<button type="button" class="chip" data-act="qcat" data-v="'+esc(c)+'" aria-pressed="'+(c===t.category)+'">'+esc(c===SAVE_CAT?'Sparen / beleggen':c.replace(/\s*\(.*\)$/,''))+'</button>').join('')+'</div>';
 }
+/* v70 (29/11): het Meer-menu schuift op de gsm van onder naar boven open en weer naar onder dicht (Bjorns vraag).
+   Laptop en 'beperk beweging': zonder animatie, zoals vroeger. Het openschuiven zelf zit in de CSS (.scrim.slide-in). */
+function closeMore(){
+  const sc=document.querySelector('#sheetRoot .scrim');
+  const still=innerWidth>=900||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+  if(!sc||still){closeSheet(true);return}
+  if(sc.classList.contains('slide-out'))return;
+  sc.classList.add('slide-out');
+  setTimeout(()=>{if(MORE&&sc.isConnected)closeSheet(true)},240);
+}
 function closeSheet(discard){
   if(discard&&F&&F.newReceipt&&assets){assets.delete(F.newReceipt.id).catch(()=>{})}
   F=null;PW=null;CP=null;MORE=false;SF=null;PK=null;document.getElementById('sheetRoot').innerHTML='';
@@ -1759,11 +1780,11 @@ async function submitPack(){
 /* ---------- Menu Meer (iPhone) ---------- */
 let MORE=false;
 function drawMore(){
-  MORE=true;
+  const first=!MORE; MORE=true;
   const I=p=>'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">'+p+'</svg>';
   const go=(v,label,icon)=>'<button type="button" data-act="more-go" data-h="'+v+'"'+(ui.view===v?' class="cur" aria-current="page"':'')+'>'+I(icon)+label+'</button>';
   const act=(a,label,icon)=>'<button type="button" data-act="'+a+'">'+I(icon)+label+'</button>';
-  document.getElementById('sheetRoot').innerHTML='<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="moreT"><div class="shead"><h2 id="moreT">Meer</h2><button class="iconbtn" type="button" data-act="close" aria-label="Sluiten"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="morelist">'+
+  document.getElementById('sheetRoot').innerHTML='<div class="scrim'+(first?' slide-in':'')+'" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="moreT"><div class="shead"><h2 id="moreT">Meer</h2><button class="iconbtn" type="button" data-act="close" aria-label="Sluiten"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="morelist">'+
     go('sales','Sales','<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>')+
     go('abonnementen','Abonnementen','<path d="M4 7h16M4 12h16M4 17h10"/>')+
     go('balans','Balans','<path d="M12 3v18M5 7h14M3 14l2-6 2 6a2 2 0 0 1-4 0zM17 14l2-6 2 6a2 2 0 0 1-4 0z"/>')+
@@ -1922,7 +1943,7 @@ document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest(
 document.addEventListener('dragend',()=>{dragKey=null;document.querySelectorAll('.dk.dragging,.dk.over').forEach(x=>x.classList.remove('dragging','over'))});
 document.addEventListener('click',async e=>{
   const el=e.target.closest('[data-act]'); if(!el)return; const act=el.dataset.act;
-  if(act==='scrim'){if(e.target===el){if(F)askCloseSheet(); else if(SF)askCloseSale(); else closeSheet(true)}return}
+  if(act==='scrim'){if(e.target===el){if(F)askCloseSheet(); else if(SF)askCloseSale(); else if(MORE)closeMore(); else closeSheet(true)}return}
   if(['setm','sety','fp','fc','fs','fq','sp','sq','lay-move'].includes(act))return;
   if(act.startsWith('lay-')&&ui.lay&&!['lay-save','lay-cancel','lay-show'].includes(act)){await layAction(act,el);return}
   switch(act){
@@ -1996,7 +2017,7 @@ document.addEventListener('click',async e=>{
     case 'potedit': ui.potEdit=ui.potEdit===el.dataset.id?null:el.dataset.id; render(); break;
     case 'baladd': {const id=newId(); const order=Math.max(0,...S.balance.map(b=>b.order||0))+1; await save('balance',id,{side:el.dataset.side,group:el.dataset.group,name:el.dataset.side==='schuld'?'Nieuwe schuld':'Nieuw bezit',value:0,order}); } break;
     case 'baldel': {const id=el.dataset.id; ui.confirm=null; const rest=S.balance.filter(b=>b.id!==id); await remove('balance',id); await snapshotNetworth(rest); toast('Post verwijderd')} break;
-    case 'close': if(F)askCloseSheet(); else if(SF)askCloseSale(); else closeSheet(true); break;
+    case 'close': if(F)askCloseSheet(); else if(SF)askCloseSale(); else if(MORE)closeMore(); else closeSheet(true); break;
     case 'qcat': readSheet(); F.t.category=el.dataset.v; if(isSaveCat(F.t.category))F.t.potOut=''; else F.t.potIn=''; drawSheet(); break;
     case 'stype': readSheet(); F.t.type=el.dataset.v; if(F.t.type==='inkomen'&&groupOf(F.t.category).kind!=='inkomen')F.t.category='Netto loon 1'; if(F.t.type==='uitgave'&&(groupOf(F.t.category).kind!=='uitgave'||!CAT_GROUP[F.t.category]))F.t.category='Boodschappen'; if(F.t.type===TERUG&&terugCat(F.t.category)!==F.t.category)F.t.category='Boodschappen'; if(F.t.type==='overboeking'){F.t.potOut=F.t.potOut||'rekening';F.t.potIn=F.t.potIn||''} F.err=''; drawSheet(); break;
     case 'rmrc': readSheet(); F.removeReceipt=true; if(F.newReceipt){assets&&assets.delete(F.newReceipt.id).catch(()=>{});F.newReceipt=null} drawSheet(); break;
