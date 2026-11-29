@@ -441,6 +441,20 @@ html.pv .pvmini{color:var(--accent);border-color:var(--accent)}
   .side a[aria-current="page"]::after{content:"";position:absolute;right:14px;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:var(--accent-text);box-shadow:0 0 8px var(--accent)}
   .side a:hover,.side button.sidemore:hover{background:color-mix(in srgb,var(--champ) 9%,transparent)}
 }
+/* v68 (29/11): schuivende pagina's (zie slideTo). Alleen #main schuift; menubalk en zijbalk blijven staan. */
+#main{view-transition-name:page}
+.bottom{view-transition-name:nav}.side{view-transition-name:side}
+::view-transition-old(root),::view-transition-new(root){animation:none}
+::view-transition-group(page){animation-duration:.34s;overflow:hidden}
+::view-transition-old(page),::view-transition-new(page){height:100%;object-fit:none;object-position:top;animation-duration:.34s;animation-timing-function:cubic-bezier(.22,.8,.24,1);animation-fill-mode:both}
+::view-transition-old(page){animation-name:pgOutL}
+::view-transition-new(page){animation-name:pgInR}
+html[data-slide="prev"]::view-transition-old(page){animation-name:pgOutR}
+html[data-slide="prev"]::view-transition-new(page){animation-name:pgInL}
+@keyframes pgInR{from{transform:translateX(100%)}}
+@keyframes pgInL{from{transform:translateX(-100%)}}
+@keyframes pgOutL{to{transform:translateX(-100%)}}
+@keyframes pgOutR{to{transform:translateX(100%)}}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pvBlur"><feGaussianBlur stdDeviation="4"/></filter></svg>
 
@@ -2099,8 +2113,21 @@ function route(){
   let h=(location.hash||'').slice(1), to=null;
   if(h==='inkomsten'){ui.f.type='inkomen';h='transacties';history.replaceState(null,'','#transacties')}
   if(h==='prognose'){h='potjes';to='prognose';history.replaceState(null,'','#potjes')}
-  ui.view=VIEWS.includes(h)?h:'dashboard';ui.confirm=null;if(ui.dash&&ui.dash.page!==ui.view)ui.dash=null;render();
-  const el=to&&document.getElementById(to); if(el)el.scrollIntoView(); else window.scrollTo(0,0);
+  const next=VIEWS.includes(h)?h:'dashboard', prev=ui.view;
+  const go=()=>{ui.view=next;ui.confirm=null;if(ui.dash&&ui.dash.page!==ui.view)ui.dash=null;render();
+    const el=to&&document.getElementById(to); if(el)el.scrollIntoView(); else window.scrollTo(0,0);};
+  slideTo(prev,next,go);
+}
+/* v68 (29/11): pagina's schuiven opzij bij het wisselen van scherm (Bjorns vraag). Richting volgt de volgorde van het menu:
+   naar een icoon rechts = nieuwe pagina komt van rechts, naar links = van links. Alleen de inhoud schuift, de menubalk blijft staan.
+   Gebruikt de View Transitions-API (Safari 18+, Chrome); zonder die API (of met 'beperk beweging') wisselt de pagina zoals vroeger. */
+const SLIDE_ORDER=['dashboard','transacties','jaar','potjes','sales','abonnementen','balans','import'];
+function slideTo(prev,next,go){
+  const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!prev||prev===next||authState!=='in'||reduce||!document.startViewTransition){go();return}
+  document.documentElement.dataset.slide=SLIDE_ORDER.indexOf(next)<SLIDE_ORDER.indexOf(prev)?'prev':'next';
+  const t=document.startViewTransition(go);
+  t.finished.finally(()=>{delete document.documentElement.dataset.slide});
 }
 window.addEventListener('hashchange',route);
 let wasWide=isWide();window.addEventListener('resize',()=>{const w=isWide();if(w!==wasWide){wasWide=w;render()}});
