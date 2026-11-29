@@ -445,6 +445,9 @@ html.pv .pvmini{color:var(--accent);border-color:var(--accent)}
 #main{view-transition-name:page}
 .bottom{view-transition-name:nav}.side{view-transition-name:side}
 ::view-transition-old(root),::view-transition-new(root){animation:none}
+/* v69: menubalk en zijbalk springen meteen om (geen overvloei: die maakte het glas even doorzichtig) */
+::view-transition-group(nav),::view-transition-group(side),::view-transition-new(nav),::view-transition-new(side){animation:none}
+::view-transition-old(nav),::view-transition-old(side){display:none}
 ::view-transition-group(page){animation-duration:.34s;overflow:hidden}
 ::view-transition-old(page),::view-transition-new(page){height:100%;object-fit:none;object-position:top;animation-duration:.34s;animation-timing-function:cubic-bezier(.22,.8,.24,1);animation-fill-mode:both}
 ::view-transition-old(page){animation-name:pgOutL}
