@@ -476,7 +476,10 @@ body{font-variant-numeric:tabular-nums}
 h1{font-size:30px;letter-spacing:-.032em;line-height:1.05}
 h2{font-size:17px;font-weight:650;letter-spacing:-.018em}
 .label{font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--accent-text)}
-@media (max-width:899px){h1{font-size:28px}}
+@media (max-width:899px){h1{font-size:28px}
+  /* v72: gsm, paginakop: titel + ondertitel krijgen de volle breedte naast het themaknopje; extra knoppen (bv. Vaste lasten overnemen) op een eigen rij eronder */
+  .head:has(>.tbtn)>:not(:first-child):not(.tbtn){flex-basis:100%}
+  .head:has(>.tbtn)>.actions{display:flex;flex-wrap:wrap;gap:8px}}
 /* 2 · bevestiging: Opslaan wordt een gouden vinkje, de regel licht kort goud op; verwijderen = streep + wegvagen */
 .btn.saved{background:linear-gradient(180deg,#C9A46A,#A88550)!important;color:#101418!important;animation:svPop .45s cubic-bezier(.32,.72,0,1),svRing .7s ease-out}
 .btn.saved svg path{stroke-dasharray:24;stroke-dashoffset:24;animation:svDraw .35s .05s cubic-bezier(.65,0,.35,1) forwards}
