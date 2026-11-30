@@ -336,6 +336,19 @@ html.pv svg text.pvt{filter:url(#pvBlur)}
 .pvmini{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;margin-left:8px;vertical-align:middle;border:1px solid var(--line-2);border-radius:10px;background:var(--surface);color:var(--muted);cursor:pointer}
 .pvmini:hover{color:var(--fg)}
 html.pv .pvmini{color:var(--accent);border-color:var(--accent)}
+/* v75: geanimeerd oogje + bedragen vervagen/verschijnen zacht */
+.eye{overflow:visible}
+.eye .lid{transform-origin:12px 12px;transition:transform .38s cubic-bezier(.5,0,.3,1)}
+.eye .iris{transform-origin:12px 12px;transition:transform .28s ease,opacity .22s ease}
+.eye .lash{opacity:0;transition:opacity .18s ease}
+.eye.shut .lid{transform:scaleY(-1)}
+.eye.shut .iris{transform:scaleY(0);opacity:0}
+.eye.shut .lash{opacity:1;transition-delay:.24s}
+html.pv .pvb,html.pv input[inputmode="decimal"],html.pv input[aria-label^="Bedrag"]{transition:filter .35s ease}
+html.pv-anim .pvb,html.pv-anim input[inputmode="decimal"],html.pv-anim input[aria-label^="Bedrag"]{animation:pvIn .4s ease-out}
+@keyframes pvIn{from{filter:blur(0)}}
+html.pv.pv-out .pvb,html.pv.pv-out input[inputmode="decimal"],html.pv.pv-out input[aria-label^="Bedrag"]{filter:blur(0)}
+@media (prefers-reduced-motion:reduce){.eye .lid,.eye .iris,.eye .lash{transition:none}html.pv .pvb{transition:none}}
 .cplist{display:flex;flex-direction:column;max-height:52vh;overflow:auto;margin:0 -4px;padding:0 4px}
 .cphead{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:14px 0 2px}
 .cprow{display:grid;grid-template-columns:auto minmax(0,1fr) 100px;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -2216,7 +2229,8 @@ function themeLabel(){return '<svg width="18" height="18" viewBox="0 0 24 24" fi
 const PV_RE=/[-−]?€\s?[-−]?\d[\d.]*(?:,\d+)?k?|\d[\d.]*(?:,\d+)?\s?%/g;
 const EYE='<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';
 const pvOn=()=>document.documentElement.classList.contains('pv');
-function pvIcon(n){return '<svg width="'+n+'" height="'+n+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">'+EYE+(pvOn()?'<path d="M3 3l18 18"/>':'')+'</svg>'}
+// v75: geanimeerd oogje. Open = bovenooglid + pupil; dicht = bovenooglid klapt naar beneden op het onderooglid, pupil verdwijnt, wimpers verschijnen.
+function pvIcon(n){return '<svg class="eye'+(pvOn()?' shut':'')+'" width="'+n+'" height="'+n+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="lid" d="M2 12s3.6-7 10-7 10 7 10 7"/><path d="M2 12s3.6 7 10 7 10-7 10-7"/><circle class="iris" cx="12" cy="12" r="3"/><path class="lash" d="M5.6 16.4l-1.3 1.9M12 19v2.4M18.4 16.4l1.3 1.9"/></svg>'}
 function pvMini(){const l=pvOn()?'Bedragen tonen':'Bedragen verbergen';return '<button class="pvmini" type="button" data-act="pv" aria-label="'+l+'" title="'+l+'">'+pvIcon(18)+'</button>'}
 function pvMark(root){
   if(!pvOn()||!root)return;
@@ -2233,9 +2247,18 @@ function pvMark(root){
   }
 }
 new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType===1)pvMark(n);else if(n.nodeType===3)pvMark(n.parentNode)}}).observe(document.body,{childList:true,subtree:true});
+// v75: het oogje gaat dicht terwijl de bedragen vervagen, en open terwijl ze weer scherp worden; pas daarna wordt het scherm opnieuw getekend.
 function togglePv(){
-  const on=!pvOn(); document.documentElement.classList.toggle('pv',on); lsSet('bf-pv',on?'1':'');
-  render(); if(on)pvMark(document.body);
+  const on=!pvOn(), h=document.documentElement, still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  lsSet('bf-pv',on?'1':'');
+  const l=on?'Bedragen tonen':'Bedragen verbergen';
+  document.querySelectorAll('.pvmini').forEach(b=>{b.setAttribute('aria-label',l);b.title=l});
+  document.querySelectorAll('svg.eye').forEach(e=>e.classList.toggle('shut',on));
+  if(on){
+    h.classList.add('pv'); if(!still)h.classList.add('pv-anim'); pvMark(document.body);
+    setTimeout(()=>{h.classList.remove('pv-anim');render();pvMark(document.body)},still?0:420);
+  }else if(still){h.classList.remove('pv');render()}
+  else{h.classList.add('pv-out');setTimeout(()=>{h.classList.remove('pv','pv-out');render()},380)}
   toast(on?'Bedragen verborgen':'Bedragen zichtbaar');
 }
 if(lsGet('bf-pv')==='1')document.documentElement.classList.add('pv');
