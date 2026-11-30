@@ -1,6 +1,6 @@
-<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Aurum</title><meta name="theme-color" content="#101418"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Aurum"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=6"><link rel="icon" type="image/png" href="favicon.png?v=6"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#101418;color:#FBF6EE}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Aurum</title><meta name="theme-color" content="#101418"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Aurum"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=6"><link rel="icon" type="image/png" href="favicon.png?v=6"><link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1290x2796.png"><link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1179x2556.png"><link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1170x2532.png"><link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1284x2778.png"><link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1125x2436.png"><link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1242x2688.png"><link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash/splash-828x1792.png"><link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash/splash-750x1334.png"><link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1206x2622.png"><link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1320x2868.png"><link rel="apple-touch-startup-image" media="(device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/splash-1080x2340.png"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#101418;color:#FBF6EE}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap">
 <style>
 /* Huisstijl: Deep Black #101418, Slate Blue #2C3E50, Muted Gold #B08D57, Champagne #DCC9A6, Warm White #FBF6EE.
    Alle kleuren lopen via deze tokens; donker is de standaard, licht via de themaknop of het toestel. */
@@ -469,9 +469,58 @@ html[data-slide="prev"]::view-transition-new(page){animation-name:pgInL}
 @keyframes sheetDown{to{transform:translateY(100%)}}
 @keyframes scrimIn{from{background-color:transparent}}
 @keyframes scrimOut{to{background-color:transparent}}
+/* ══ v71 (30/11): premium-bundel (zie PREMIUM-BUNDEL.md in de hoofdmap) ══ */
+/* 1 · typografie: Inter met optische maat, vaste schaal, gouden sectiekopjes, cijfers met vaste breedte */
+html{font-optical-sizing:auto}
+body{font-variant-numeric:tabular-nums}
+h1{font-size:30px;letter-spacing:-.032em;line-height:1.05}
+h2{font-size:17px;font-weight:650;letter-spacing:-.018em}
+.label{font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--accent-text)}
+@media (max-width:899px){h1{font-size:28px}}
+/* 2 · bevestiging: Opslaan wordt een gouden vinkje, de regel licht kort goud op; verwijderen = streep + wegvagen */
+.btn.saved{background:linear-gradient(180deg,#C9A46A,#A88550)!important;color:#101418!important;animation:svPop .45s cubic-bezier(.32,.72,0,1),svRing .7s ease-out}
+.btn.saved svg path{stroke-dasharray:24;stroke-dashoffset:24;animation:svDraw .35s .05s cubic-bezier(.65,0,.35,1) forwards}
+@keyframes svPop{0%{transform:scale(1)}35%{transform:scale(.94)}70%{transform:scale(1.03)}100%{transform:scale(1)}}
+@keyframes svRing{from{box-shadow:0 0 0 0 rgba(176,141,87,.6)}to{box-shadow:0 0 0 14px rgba(176,141,87,0)}}
+@keyframes svDraw{to{stroke-dashoffset:0}}
+.flash{animation:rowFlash 1.6s ease-out}
+@keyframes rowFlash{0%,25%{background-color:color-mix(in srgb,var(--accent) 22%,transparent);box-shadow:inset 3px 0 0 var(--accent)}100%{background-color:transparent;box-shadow:inset 3px 0 0 transparent}}
+.removing{position:relative;transition:opacity .25s ease .3s;opacity:.25}
+.removing::after{content:"";position:absolute;left:12px;right:12px;top:50%;height:1.5px;background:var(--champ);transform-origin:left;animation:rmLine .35s cubic-bezier(.65,0,.35,1) both}
+@keyframes rmLine{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+/* 4 · skeletons */
+.sk{display:block;border-radius:8px;background:linear-gradient(90deg,rgba(220,201,166,.06) 0%,rgba(220,201,166,.15) 40%,rgba(220,201,166,.06) 80%);background-size:300% 100%;animation:skShine 1.4s ease-in-out infinite}
+:root[data-theme="light"] .sk{background-image:linear-gradient(90deg,rgba(44,62,80,.06) 0%,rgba(44,62,80,.13) 40%,rgba(44,62,80,.06) 80%)}
+@keyframes skShine{from{background-position:100% 0}to{background-position:-100% 0}}
+.skel{display:flex;flex-direction:column;gap:16px}
+.skel .sk-h{width:46%;height:30px;border-radius:10px}.skel .sk-s{width:28%;height:12px;margin-top:-8px}
+.skel .sk-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (min-width:900px){.skel .sk-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.skel .sk-kpi,.skel .sk-card{background:var(--card);border:1px solid var(--card-line);border-radius:var(--r);padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.skel .sk-kpi i:first-child{width:50%;height:10px}.skel .sk-kpi i:last-child{width:72%;height:24px}
+.skel .sk-card i{height:13px}.skel .sk-card i:nth-child(1){width:38%;height:16px}.skel .sk-card i:nth-child(2){width:88%}.skel .sk-card i:nth-child(3){width:74%}.skel .sk-card i:nth-child(4){width:81%}
+.just-loaded>*{animation:skIn .4s cubic-bezier(.32,.72,0,1) both}
+@keyframes skIn{from{opacity:0;transform:translateY(6px)}}
+/* 5 · opstartscherm */
+#splash{position:fixed;inset:0;z-index:200;background:#101418;pointer-events:none;transition:opacity .45s ease,transform .45s ease}
+#splash.out{opacity:0;transform:scale(1.03)}
+#splash .sp-logo{position:absolute;left:50%;top:50%;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:22px;
+  box-shadow:0 0 0 1px rgba(220,201,166,.2),0 20px 50px rgba(0,0,0,.5),0 0 60px rgba(176,141,87,.22);animation:spGlow 1.2s ease-out both}
+#splash .sp-txt{position:absolute;left:0;right:0;top:calc(50% + 64px);display:flex;flex-direction:column;align-items:center;gap:6px}
+#splash .sp-word{font:700 34px 'Inter',system-ui,sans-serif;letter-spacing:-.035em;color:#FBF6EE;opacity:0;animation:spUp .5s .3s cubic-bezier(.32,.72,0,1) both}
+#splash .sp-tag{font:500 13px 'Inter',system-ui,sans-serif;color:#CBB994;letter-spacing:.02em;opacity:0;animation:spUp .5s .45s cubic-bezier(.32,.72,0,1) both}
+#splash .sp-bar{width:64px;height:2px;margin-top:14px;border-radius:2px;background:rgba(220,201,166,.15);overflow:hidden;opacity:0;animation:spFade .3s .7s both}
+#splash .sp-bar i{display:block;width:40%;height:100%;border-radius:2px;background:#B08D57;animation:spSlide 1.1s .75s ease-in-out infinite}
+@keyframes spGlow{0%{box-shadow:0 0 0 1px rgba(220,201,166,.2),0 20px 50px rgba(0,0,0,.5),0 0 20px rgba(176,141,87,.05)}60%{box-shadow:0 0 0 1px rgba(220,201,166,.3),0 20px 50px rgba(0,0,0,.5),0 0 80px rgba(176,141,87,.35)}}
+@keyframes spUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes spFade{to{opacity:1}}
+@keyframes spSlide{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
+@media (prefers-reduced-motion:reduce){.btn.saved,.btn.saved svg path,.flash,.removing::after,.sk,.just-loaded>*,#splash .sp-logo,#splash .sp-word,#splash .sp-tag,#splash .sp-bar,#splash .sp-bar i{animation:none!important;opacity:1}.btn.saved svg path{stroke-dashoffset:0}#splash{transition:none}}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pvBlur"><feGaussianBlur stdDeviation="4"/></filter></svg>
 
+<!-- v71: opstartscherm. Het icoon staat precies waar het iOS-opstartbeeld het toont; daarna verschijnen naam en slogan. -->
+<div id="splash" aria-hidden="true"><img class="sp-logo" src="apple-touch-icon.png?v=6" alt=""><div class="sp-txt"><div class="sp-word">Aurum</div><div class="sp-tag">Mijn financieel overzicht</div><div class="sp-bar"><i></i></div></div></div>
 <div class="app">
   <nav class="side" aria-label="Hoofdmenu">
     <div class="brand"><img class="brand-mark" src="apple-touch-icon.png?v=6" alt=""><div><b>Aurum</b><span class="small muted">Mijn financieel overzicht</span></div></div>
@@ -485,7 +534,7 @@ html[data-slide="prev"]::view-transition-new(page){animation-name:pgInL}
   </nav>
 
   <main class="main" id="main" aria-live="polite">
-    <div class="empty">Aurum wordt geladen…</div>
+    <div class="skel" role="status" aria-label="Aurum wordt geladen"><i class="sk sk-h"></i><i class="sk sk-s"></i></div>
   </main>
 
   <nav class="bottom" aria-label="Menu onderaan">
@@ -502,6 +551,11 @@ html[data-slide="prev"]::view-transition-new(page){animation-name:pgInL}
 
 <script src="supabase.js"></script>
 <script>
+// v71: opstartscherm minstens ± 1,2 s (animatie af), weg zodra het dashboard, het inlogscherm of een foutmelding klaarstaat (max 4 s).
+function hideSplash(){const sp=document.getElementById('splash');if(!sp||sp.dataset.out)return;sp.dataset.out='1';
+  const min=(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)?0:1200;
+  setTimeout(()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),500)},Math.max(0,min-performance.now()))}
+setTimeout(hideSplash,4000);
 (function(){
 'use strict';
 /* ---------- Vaste structuur (categorieën uit je Excel) ---------- */
@@ -706,7 +760,7 @@ async function flushOutbox(){
   if(sent){toast(sent===1?'1 wijziging verstuurd':sent+' wijzigingen verstuurd');loadAll(true)} else render();
 }
 function offlineBar(){
-  const n=getOutbox().length; if(!ui.offline&&!n)return '';
+  const n=getOutbox().filter(o=>!inflight.has(o.at)).length; if(!ui.offline&&!n)return ''; // v71: wat nu onderweg is, telt niet als "wacht"
   const when=ui.loadedAt?new Date(ui.loadedAt).toLocaleString('nl-BE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
   return '<div class="note nbar"><span>'+(ui.offline?'<b>Geen internet.</b> Je ziet je gegevens van '+when+'. ':'')+(n?n+(n===1?' wijziging wacht':' wijzigingen wachten')+' om verstuurd te worden.':'Wat je nu invoert, wordt verstuurd zodra je weer online bent.')+'</span>'+(n&&!ui.offline?'<button class="btn small" type="button" data-act="flush">Nu versturen</button>':'')+'</div>';
 }
@@ -799,23 +853,38 @@ function putLocal(col,id,full){
   if(i>=0)S[col][i]=doc; else S[col].push(doc);
   sortCol(col);
 }
+/* v71 (premium-bundel): optimistisch opslaan. Wat je bewaart of verwijdert staat meteen op het scherm en in de wachtrij op dit toestel;
+   het versturen gebeurt op de achtergrond, per item op volgorde. Geen internet = blijft in de wachtrij (zoals vroeger).
+   Weigert de database het echt, dan wordt alles teruggezet zoals het was, met een melding. */
+const opChain={}, failedIds=new Set(), inflight=new Set();
+function sendInOrder(o){const k=o.col+'|'+o.id;inflight.add(o.at);const p=(opChain[k]||Promise.resolve()).then(()=>runOp(o)).catch(e=>e).finally(()=>inflight.delete(o.at));opChain[k]=p;return p}
+function dropOp(o){const L=getOutbox();const R=L.filter(x=>x.at!==o.at);if(R.length!==L.length)setOutbox(R)}
+function restoreLocal(col,id,prev){if(prev){const p=Object.assign({},prev);delete p.id;putLocal(col,id,p)}else{S[col]=S[col].filter(x=>x.id!==id);clearStats()}}
 async function save(col,id,data,merge){
   if(!session){toast('Je bent afgemeld. Meld je opnieuw aan.');return false}
-  const cur=S[col].find(x=>x.id===id);
+  const cur=S[col].find(x=>x.id===id), prev=cur?JSON.parse(JSON.stringify(cur)):null;
   const base=merge&&cur?Object.assign({},cur):{}; delete base.id;
   const full=JSON.parse(JSON.stringify(Object.assign(base,data)));
-  const {error}=await sb.from('items').upsert({user_id:session.user.id,soort:col,id,gegevens:full},{onConflict:'user_id,soort,id'});
-  if(error&&isNetErr(error)){putLocal(col,id,full);queueOp({op:'upsert',col,id,full});ui.offline=true;saveCache();scheduleRender();setTimeout(()=>toast('Geen internet: bewaard op dit toestel. Wordt verstuurd zodra je online bent.'),50);return true}
-  if(error){toast('Opslaan mislukt. Probeer het opnieuw.');return false}
-  dropQueued(col,id); putLocal(col,id,full); saveCache(); scheduleRender(); return true;
+  const op={op:'upsert',col,id,full}; queueOp(op);
+  const sent=sendInOrder(op); putLocal(col,id,full); saveCache(); scheduleRender();
+  sent.then(err=>{
+    if(!err){dropOp(op);if(ui.offline){ui.offline=false;scheduleRender()}return}
+    if(isNetErr(err)){if(!ui.offline){ui.offline=true;scheduleRender();toast('Geen internet: bewaard op dit toestel. Wordt verstuurd zodra je online bent.')}return}
+    dropOp(op); restoreLocal(col,id,prev); saveCache(); failedIds.add(id); setTimeout(()=>failedIds.delete(id),5000); scheduleRender(); toast('Opslaan mislukt. Je wijziging is teruggezet.');
+  });
+  return true;
 }
 async function remove(col,id){
   if(!session)return false;
-  const {error}=await sb.from('items').delete().eq('soort',col).eq('id',id);
-  if(error&&isNetErr(error)){queueOp({op:'delete',col,id});ui.offline=true}
-  else if(error){toast('Verwijderen mislukt.');return false}
-  else dropQueued(col,id);
-  S[col]=S[col].filter(x=>x.id!==id); clearStats(); saveCache(); scheduleRender(); return true;
+  const cur=S[col].find(x=>x.id===id), prev=cur?JSON.parse(JSON.stringify(cur)):null;
+  const op={op:'delete',col,id}; queueOp(op);
+  const sent=sendInOrder(op); S[col]=S[col].filter(x=>x.id!==id); clearStats(); saveCache(); scheduleRender();
+  sent.then(err=>{
+    if(!err){dropOp(op);return}
+    if(isNetErr(err)){if(!ui.offline){ui.offline=true;scheduleRender()}return}
+    dropOp(op); restoreLocal(col,id,prev); saveCache(); scheduleRender(); toast('Verwijderen mislukt. Het staat er terug.');
+  });
+  return true;
 }
 function newId(){const a=new Uint8Array(12);crypto.getRandomValues(a);return Array.from(a,b=>'0123456789abcdefghijklmnopqrstuvwxyz'[b%36]).join('')}
 async function snapshotNetworth(items){
@@ -959,7 +1028,25 @@ let toastT=null;
 let undoFn=null;
 function toast(msg,undo){const r=document.getElementById('toastRoot');undoFn=undo||null;r.innerHTML='<div class="toast" role="status"><span>'+esc(msg)+'</span>'+(undo?'<button type="button" data-act="undo">Ongedaan maken</button>':'')+'</div>';clearTimeout(toastT);toastT=setTimeout(()=>{r.innerHTML='';undoFn=null},undo?6000:2600)}
 // Verwijdert een transactie; 6 seconden lang kan je dat ongedaan maken. Het bonnetje verdwijnt pas daarna.
+// v71: skelet tijdens het laden (vorm van het dashboard met een zachte glans) in plaats van "wordt geladen…"
+function SKEL(){return '<div class="skel" role="status" aria-label="Aurum wordt geladen"><i class="sk sk-h"></i><i class="sk sk-s"></i><div class="sk-kpis">'+
+  '<div class="sk-kpi"><i class="sk"></i><i class="sk"></i></div>'.repeat(4)+'</div>'+'<div class="sk-card"><i class="sk"></i><i class="sk"></i><i class="sk"></i><i class="sk"></i></div>'.repeat(2)+'</div>'}
+// v71: bevestiging. De knop Opslaan wordt kort een gouden vinkje (met ring), daarna sluit het blad en licht de regel goud op.
+function savedFlair(btn){
+  if(!btn||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return Promise.resolve();
+  btn.classList.add('saved'); btn.disabled=true;
+  btn.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Bewaard';
+  return new Promise(r=>setTimeout(r,750));
+}
+function flashRow(id){ui.flashId=id;clearTimeout(ui.flashT);ui.flashT=setTimeout(()=>{ui.flashId=null},1700)}
+// Verwijderen: een streep trekt zich door de regel en die vaagt weg, daarna pas weg uit de lijst.
+function removingFlair(id){
+  const el=document.querySelector('#main [data-id="'+CSS.escape(id)+'"]'); const row=el&&(el.closest('tr')||el);
+  if(!row||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return Promise.resolve();
+  row.classList.add('removing'); return new Promise(r=>setTimeout(r,560));
+}
 async function deleteTx(t){
+  await removingFlair(t.id);
   if(!await remove('tx',t.id))return false;
   const data=Object.assign({},t); delete data.id; let undone=false;
   toast('Transactie verwijderd',async()=>{undone=true; if(await save('tx',t.id,data))toast('Transactie teruggezet')});
@@ -1047,15 +1134,19 @@ function render(){
   document.querySelectorAll('[data-nav]').forEach(a=>{const on=a.dataset.nav===ui.view;on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
   const mb=document.querySelector('[data-navmore]'); if(mb)mb.classList.toggle('on',['sales','abonnementen','balans','import'].includes(ui.view));
   document.body.classList.toggle('auth',authState!=='in');
-  if(authState==='laden'){main.innerHTML='<div class="empty">Aurum wordt geladen…</div>';return}
-  if(authState==='uit'){main.innerHTML=viewLogin();return}
-  if(dbState==='fout'){main.innerHTML='<div class="card"><h2>Geen verbinding</h2><p class="muted">Je gegevens konden niet opgehaald worden. Controleer je internet en probeer opnieuw.</p><button class="btn primary" type="button" data-act="reload">Opnieuw proberen</button></div>';return}
-  if(!COLS.every(c=>S.loaded[c])){main.innerHTML='<div class="empty">Je gegevens worden opgehaald…</div>';return}
+  if(authState==='laden'){main.innerHTML=SKEL();return}
+  if(authState==='uit'){main.innerHTML=viewLogin();hideSplash();return}
+  if(dbState==='fout'){hideSplash();main.innerHTML='<div class="card"><h2>Geen verbinding</h2><p class="muted">Je gegevens konden niet opgehaald worden. Controleer je internet en probeer opnieuw.</p><button class="btn primary" type="button" data-act="reload">Opnieuw proberen</button></div>';return}
+  if(!COLS.every(c=>S.loaded[c])){main.innerHTML=SKEL();ui.skel=true;return}
+  hideSplash();
   if(ui.view==='import'){main.innerHTML=viewImport();return}
   const v=ui.view;
   main.innerHTML= offlineBar()+(v==='jaar'?viewYear(): v==='transacties'?viewTx(): v==='potjes'?viewPots(): v==='balans'?viewBalance(): v==='abonnementen'?viewSubs(): v==='sales'?viewSales(): viewDash());
   const h1=main.querySelector('.head h1'); if(h1)h1.insertAdjacentHTML('beforeend',pvMini());
   const hd=main.querySelector('.head'); if(hd)hd.insertAdjacentHTML('beforeend',themeBtn());
+  // v71: na het laden schuift de inhoud zacht in; een net bewaarde transactie licht kort goud op
+  if(ui.skel){ui.skel=false;main.classList.add('just-loaded');setTimeout(()=>main.classList.remove('just-loaded'),700)}
+  if(ui.flashId)main.querySelectorAll('[data-id="'+CSS.escape(ui.flashId)+'"]').forEach(e=>{const r=e.closest('tr')||e;r.classList.add('flash')});
 }
 
 function monthNav(){
@@ -1909,10 +2000,14 @@ async function submitSheet(){
   F.saving=true; F.err=''; drawSheet();
   const ok=await save('tx',id,data);
   if(!F)return;
-  F.saving=false;
-  if(!ok){drawSheet();return}
+  if(!ok){F.saving=false;drawSheet();return}
   const old=F.origReceipt; if(old&&(!rec||rec.id!==old.id)&&assets)assets.delete(old.id).catch(()=>{});
-  const wasNew=F.isNew; F.newReceipt=null; closeSheet(false);
+  const wasNew=F.isNew; F.newReceipt=null;
+  await savedFlair(document.querySelector('#sheetRoot button[type=submit]'));
+  if(!F)return;
+  F.saving=false;
+  if(failedIds.has(id)){drawSheet();return} // de database weigerde: blad blijft open met je invoer, melding staat al
+  closeSheet(false); flashRow(id); scheduleRender();
   toast(wasNew?'Transactie toegevoegd':'Wijziging opgeslagen');
 }
 async function handleFile(file){
