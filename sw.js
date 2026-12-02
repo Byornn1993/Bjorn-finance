@@ -1,6 +1,8 @@
 // Bjorn Finance service worker: bewaart de app zelf (niet je gegevens) zodat hij snel opent.
-const CACHE = 'bjorn-finance-v77';
-const SHELL = ['./', 'index.html', 'supabase.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'apple-touch-icon.png?v=6', 'favicon.png'];
+const CACHE = 'bjorn-finance-v78';
+const SHELL = ['./', 'index.html', 'supabase.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'apple-touch-icon.png?v=6', 'favicon.png',
+  // v78: gsm-opstartbeelden per seizoen (offline wissel op 20/3, 21/6, 23/9, 21/12); laptopbeelden bij eerste gebruik
+  'splash/lente/bg-nacht.jpg', 'splash/lente/bg-dag.jpg', 'splash/zomer/bg-nacht.jpg', 'splash/zomer/bg-dag.jpg', 'splash/herfst/bg-nacht.jpg', 'splash/herfst/bg-dag.jpg', 'splash/winter/bg-nacht.jpg', 'splash/winter/bg-dag.jpg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
