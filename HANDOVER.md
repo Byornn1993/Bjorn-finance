@@ -19,6 +19,9 @@ Doel op termijn: samen met zijn vriendin grip houden op het huishouden. Ze komt 
 - Eigenaar: Bjorn (nl-BE, geen programmeur)
 
 ## 2. Huidige status
+
+**v78 (2/12, Bjorns vraag):** opstartscherm met een **landschap dat het seizoen volgt** (zelfde beelden als Ordo lists-v74): lente vanaf 20/3, zomer vanaf 21/6, herfst vanaf 23/9, winter vanaf 21/12. Een klein script direct na `#splash` zet vóór het eerste beeld `.s-<seizoen>` (klok van het toestel) en `.day` bij licht thema (sleutel `bf-theme`); nachtbeeld bij donker. Gsm rechtop = `bg-dag.jpg`/`bg-nacht.jpg` (1290×2796), liggend/laptop = `bg-laptop-dag.jpg`/`bg-laptop-nacht.jpg` (2880×1800), in `splash/<seizoen>/`. Tekst crème met zachte schaduw. Opstartscherm blijft nu **3,69 s** (was 2 s). Testen: `?seizoen=lente|zomer|herfst|winter` achter het adres. `sw.js`: gsm-beelden van alle seizoenen in de SHELL (offline wissel), laptopbeelden bij eerste gebruik; CACHE `bjorn-finance-v78`. Gebruiksaanwijzing nog niet bijgewerkt. Getest in Chromium (393×852 touch en 1440×900, licht en donker, 4 seizoenen + datum van vandaag = herfst): juiste achtergrond, geen JS-fouten van het opstartscherm. Niet op een echte iPhone getest. iOS-opstartbeelden (heel even vóór de pagina laadt) zijn ongewijzigd.
+
 **Werkt (live):**
 - Aanmelden met e-mail en wachtwoord. Nieuwe accounts aanmaken staat uit.
 - **Dashboard**:

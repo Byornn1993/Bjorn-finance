@@ -549,12 +549,22 @@ h2{font-size:17px;font-weight:650;letter-spacing:-.018em}
 @keyframes spUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes spFade{to{opacity:1}}
 @keyframes spSlide{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
+/* Seizoen (2/12, zoals Ordo lists-v74): landschap achter het opstartscherm. Script na #splash zet .s-<seizoen> (lente 20/3, zomer 21/6, herfst 23/9, winter 21/12) en .day bij licht thema. Gsm rechtop = staand beeld, liggend (laptop) = breed beeld. Testen: ?seizoen=winter */
+#splash.s-lente{background:#101418 url("splash/lente/bg-nacht.jpg") center/cover no-repeat}#splash.s-lente.day{background-color:#5A93C6;background-image:url("splash/lente/bg-dag.jpg")}@media (orientation:landscape){#splash.s-lente{background-image:url("splash/lente/bg-laptop-nacht.jpg")}#splash.s-lente.day{background-image:url("splash/lente/bg-laptop-dag.jpg")}}
+#splash.s-zomer{background:#101418 url("splash/zomer/bg-nacht.jpg") center/cover no-repeat}#splash.s-zomer.day{background-color:#5893C3;background-image:url("splash/zomer/bg-dag.jpg")}@media (orientation:landscape){#splash.s-zomer{background-image:url("splash/zomer/bg-laptop-nacht.jpg")}#splash.s-zomer.day{background-image:url("splash/zomer/bg-laptop-dag.jpg")}}
+#splash.s-herfst{background:#101418 url("splash/herfst/bg-nacht.jpg") center/cover no-repeat}#splash.s-herfst.day{background-color:#4C7AA3;background-image:url("splash/herfst/bg-dag.jpg")}@media (orientation:landscape){#splash.s-herfst{background-image:url("splash/herfst/bg-laptop-nacht.jpg")}#splash.s-herfst.day{background-image:url("splash/herfst/bg-laptop-dag.jpg")}}
+#splash.s-winter{background:#101418 url("splash/winter/bg-nacht.jpg") center/cover no-repeat}#splash.s-winter.day{background-color:#5B80A6;background-image:url("splash/winter/bg-dag.jpg")}@media (orientation:landscape){#splash.s-winter{background-image:url("splash/winter/bg-laptop-nacht.jpg")}#splash.s-winter.day{background-image:url("splash/winter/bg-laptop-dag.jpg")}}
+#splash[class*="s-"] .sp-word{color:#FBF6EE;text-shadow:0 1px 2px rgba(16,20,24,.25),0 2px 18px rgba(16,20,24,.35)}
+#splash[class*="s-"] .sp-tag{color:#DCC9A6;text-shadow:0 1px 2px rgba(16,20,24,.3),0 2px 14px rgba(16,20,24,.35)}
+#splash[class*="s-"].day .sp-tag{color:#FBF6EE}
+#splash[class*="s-"] .sp-bar{background:rgba(251,246,238,.25)}
 @media (prefers-reduced-motion:reduce){.btn.saved,.btn.saved svg path,.flash,.removing::after,.sk,.just-loaded>*,#splash .sp-logo,#splash .sp-lw::before,#splash .sp-word,#splash .sp-tag,#splash .sp-bar,#splash .sp-bar i{animation:none!important;opacity:1}.btn.saved svg path{stroke-dashoffset:0}#splash{transition:none}}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pvBlur"><feGaussianBlur stdDeviation="4"/></filter></svg>
 
 <!-- v71: opstartscherm. Het icoon staat precies waar het iOS-opstartbeeld het toont; daarna verschijnen naam en slogan. -->
 <div id="splash" aria-hidden="true"><div class="sp-lw"><img class="sp-logo" src="apple-touch-icon.png?v=6" alt="" decoding="sync" fetchpriority="high" width="92" height="92"></div><div class="sp-txt"><div class="sp-word">Aurum</div><div class="sp-tag">Mijn financieel overzicht</div><div class="sp-bar"><i></i></div></div></div>
+<script>/* Seizoen + thema voor het opstartscherm (2/12), vóór het eerste beeld */(function(){try{var s=document.getElementById('splash');if(!s)return;var q=(location.search.match(/[?&]seizoen=(lente|zomer|herfst|winter)/)||[])[1],d=new Date(),md=(d.getMonth()+1)*100+d.getDate();s.classList.add('s-'+(q||(md>=1221||md<320?'winter':md<621?'lente':md<923?'zomer':'herfst')));var t=null;try{t=localStorage.getItem('bf-theme')}catch(e){}t=t||'dark';if(t==='light'||(t==='system'&&matchMedia('(prefers-color-scheme: light)').matches))s.classList.add('day')}catch(e){}})();</script>
 <div class="app">
   <nav class="side" aria-label="Hoofdmenu">
     <div class="brand"><img class="brand-mark" src="apple-touch-icon.png?v=6" alt=""><div><b>Aurum</b><span class="small muted">Mijn financieel overzicht</span></div></div>
@@ -587,7 +597,7 @@ h2{font-size:17px;font-weight:650;letter-spacing:-.018em}
 <script>
 // v71: opstartscherm minstens ± 1,2 s (animatie af), weg zodra het dashboard, het inlogscherm of een foutmelding klaarstaat (max 4 s).
 function hideSplash(){const sp=document.getElementById('splash');if(!sp||sp.dataset.out)return;sp.dataset.out='1';
-  const min=(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)?0:2000; // v76: trager, zodat logo en animatie duidelijk zijn
+  const min=(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)?0:3690; // v76: trager; v78 (Bjorn, 2/12): 3,69 s zoals Ordo
   setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),450)})),Math.max(0,min-performance.now()))}
 setTimeout(hideSplash,4500);
 (function(){
