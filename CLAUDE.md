@@ -18,6 +18,7 @@ Dit bestand wordt bij elke sessie in deze map gelezen. Houd het actueel. Lees vo
 - **Raak bestaande data in Supabase nooit aan zonder het eerst te vragen.** Maak altijd eerst een back-up of een migratieplan. Schrijf geen testgegevens naar de echte database.
 - **Verander geen rekenregels** zonder dat Bjorn erom vraagt.
 - **Persoonlijke gegevens nooit in git:** `bjorn-finance-export-*.json`, `logboek/`, `documenten/`, `prompts/` en `werkbestanden/` staan in `.gitignore`. Zet geen bedragen of e-mailadressen in code of in md-bestanden in de repo.
+- **Pushen (versoepeld 2/12, Bjorns keuze):** Claude pusht zelf zodra een wijziging getest is; geen apart akkoord meer nodig om te pushen (wel nog voor nieuwe functies: eerst plan). Nooit geforceerd.
 - Kijk vóór elke push op github.com/Byornn1993/Bjorn-finance/commits/main of er commits van elders zijn. Neem die eerst mee.
 - Verhoog na elke wijziging `CACHE` in `sw.js`.
 - Test eerst op een tijdelijke `test.html` (laptop- en iPhone-breedte), en verwijder die daarna.
