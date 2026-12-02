@@ -216,14 +216,14 @@ Be finance/
 - **`statCache`.** De memo van `stats(y,m)` moet leeg na elke wijziging aan de data (render, putLocal, remove, loadAll).
 
 ## 10. Volgende stappen
-1. **25 november 2026:** het maandgesprek via de geplande taak "Maandgesprek Bjorn Finance". Die staat in `C:\Users\Gebruiker\.claude\scheduled-tasks\bjorn-finance-maandgesprek\SKILL.md` en verwijst naar `…\Persoonlijke apps\Be finance\logboek`. Werk `logboek/2026-11 november.md` bij (de waarom-kolom, wat anders). De gegevens alleen lezen.
+1. **25 november 2026:** het maandgesprek via de geplande taak "Maandgesprek Bjorn Finance". Die staat in `C:\Users\Gebruiker\.claude\scheduled-tasks\bjorn-finance-maandgesprek\SKILL.md` en verwijst naar `…\Magnus Opus\Be finance\logboek`. Werk `logboek/2026-11 november.md` bij (de waarom-kolom, wat anders). De gegevens alleen lezen.
 2. Zet de wijziging van v53 in de gebruiksaanwijzing. Die staat als Claude Doc (https://claude.ai/artifact/WhKpxqJChAQzZ8KcyEVPjf), met een export in `documenten/`.
 3. **10 december 2026:** eerste midmaandreview (geplande taak, zie §2). Nakijken of hij goed liep en de cijfers kon lezen.
 4. In december: het laatste maandgesprek plus `logboek/2026 jaarsamenvatting.md`.
 5. Als zijn vriendin er woont: een plan voor gedeelde kosten. Eerst een plan voorleggen en niets bouwen zonder akkoord. Daarna eventueel het potje "Onvoorzien".
 
 ## 11. Samenhang met Bjorns andere apps
-Alle apps staan in `C:\Users\Gebruiker\OneDrive\Documenten\Persoonlijke apps\`. Ze delen dezelfde huisstijl (goud en antraciet, licht en donker) en worden op dezelfde manier gehost op GitHub Pages onder `byornn1993`.
+Alle apps staan in `C:\Users\Gebruiker\OneDrive\Documenten\Magnus Opus\`. Ze delen dezelfde huisstijl (goud en antraciet, licht en donker) en worden op dezelfde manier gehost op GitHub Pages onder `byornn1993`.
 
 | App | Map | Repo | Supabase |
 |---|---|---|---|
