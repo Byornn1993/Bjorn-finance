@@ -3,7 +3,7 @@
 Dit bestand wordt bij elke sessie in deze map gelezen. Houd het actueel. Lees voor de volledige achtergrond eerst [HANDOVER.md](HANDOVER.md).
 
 ## Werkmap
-- Werk **altijd** in `C:\Users\Gebruiker\OneDrive\Documenten\Persoonlijke apps\Be finance` (git, branch `main`).
+- Werk **altijd** in `C:\Users\Gebruiker\OneDrive\Documenten\Magnus Opus\Be finance` (git, branch `main`).
 - Sla alles op in deze map: scripts en back-ups in `werkbestanden/`, documenten in `documenten/`, prompts in `prompts/`, maandverslagen in `logboek/`.
 - Live: https://byornn1993.github.io/Bjorn-finance/ (repo `Byornn1993/Bjorn-finance`, **publiek**).
 
