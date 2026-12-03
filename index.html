@@ -955,6 +955,7 @@ async function hydrateReceipts(root){
   }
 }
 function scheduleRender(){
+  if(ui.holdRender){ui.pendingRender=true;return} // v86: tijdens Opslaan niet hertekenen (zie submitSheet)
   const ae=document.activeElement;
   if(ae&&document.getElementById('main').contains(ae)&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)){ui.pendingRender=true;return}
   render();
@@ -2140,19 +2141,31 @@ async function submitSheet(){
     receipt:rec||null, created:t.created||Date.now(), updated:Date.now()};
   if(t.type==='overboeking'){data.from=t.potOut;data.to=t.potIn}
   const id=t.id||newId();
-  F.saving=true; F.err=''; drawSheet();
+  // v86 (3/12, Bjorn: "werkt niet vlot"): eerst het vinkje Bewaard tonen, pas daarna rekenen en hertekenen.
+  // Vroeger tekende save() meteen de hele pagina achter het blad opnieuw (op de laptop een tabel met ±170 keuzelijsten),
+  // en kwam het vinkje pas na die tekenbeurt in beeld (op een tragere laptop ±1,5 s). Nu: vinkje, opslaan zonder hertekenen,
+  // blad dicht, en pas dan één keer de pagina tekenen.
+  F.saving=true; F.err='';
+  const btnEl=document.querySelector('#sheetRoot button[type=submit]');
+  const flair=savedFlair(btnEl);
+  if(!(btnEl&&btnEl.classList.contains('saved')))drawSheet(); // "Verminder beweging": gewoon "Bezig met bewaren…"
+  await nextPaint();
+  ui.holdRender=true;
   const ok=await save('tx',id,data);
-  if(!F)return;
-  if(!ok){F.saving=false;drawSheet();return}
+  if(!F||!ok){ui.holdRender=false;if(F){F.saving=false;drawSheet()}flushRender();return}
   const old=F.origReceipt; if(old&&(!rec||rec.id!==old.id)&&assets)assets.delete(old.id).catch(()=>{});
   const wasNew=F.isNew; F.newReceipt=null;
-  await savedFlair(document.querySelector('#sheetRoot button[type=submit]'));
-  if(!F)return;
+  await flair;
+  ui.holdRender=false;
+  if(!F){flushRender();return}
   F.saving=false;
-  if(failedIds.has(id)){drawSheet();return} // de database weigerde: blad blijft open met je invoer, melding staat al
-  closeSheet(false); flashRow(id); scheduleRender();
+  if(failedIds.has(id)){drawSheet();flushRender();return} // de database weigerde: blad blijft open met je invoer, melding staat al
+  closeSheet(false); flashRow(id); ui.pendingRender=false;
   toast(wasNew?'Transactie toegevoegd':'Wijziging opgeslagen');
+  await nextPaint(); scheduleRender();
 }
+const nextPaint=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
+function flushRender(){if(ui.pendingRender){ui.pendingRender=false;scheduleRender()}}
 async function handleFile(file){
   if(!file||!assets||!F)return; readSheet();
   F.busy=true;F.err='';drawSheet();
