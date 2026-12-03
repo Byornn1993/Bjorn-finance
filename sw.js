@@ -1,5 +1,5 @@
 // Bjorn Finance service worker: bewaart de app zelf (niet je gegevens) zodat hij snel opent.
-const CACHE = 'bjorn-finance-v83';
+const CACHE = 'bjorn-finance-v84';
 const SHELL = ['./', 'index.html', 'supabase.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'apple-touch-icon.png?v=6', 'favicon.png']; // v79: opstartbeelden niet meer vooraf (zie splash())
 
 self.addEventListener('install', e => {
@@ -10,7 +10,7 @@ self.addEventListener('activate', e => {
 });
 // Opstartbeelden (splash/…jpg): eigen bewaarplek die een update overleeft. Pas ophalen als het beeld nodig is (alleen het huidige seizoen),
 // daarna altijd uit deze bewaarplek: zo wordt elk beeld maar één keer gedownload (2/12, Bjorn: zuinig met data, offline hoeft niet per se).
-const SPLASH = "splash-seizoen-2"; // v83: nieuwe beelden (3/12); oude bewaarplek wordt bij activate gewist
+const SPLASH = "splash-seizoen-3"; // v84: herfst terug naar het originele design (3/12); oude bewaarplekken worden bij activate gewist
 async function splash(req) {
   const c = await caches.open(SPLASH);
   const hit = await c.match(req, { ignoreSearch: true });
