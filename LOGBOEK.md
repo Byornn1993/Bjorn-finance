@@ -2,6 +2,10 @@
 
 Geschiedenis van wat er gebouwd en aangepast is. De huidige stand staat in [HANDOVER.md](HANDOVER.md).
 
+## Na 5 december 2026 (nieuwste eerst)
+
+**v89 (5/12, Bjorns akkoord op het voorstel):** Prognose: in de lopende maand gaat nu het **netto** gestorte bedrag af van wat er nog gespaard moet worden (stortingen min opnames uit potjes, nooit minder dan 0). Vroeger alleen de stortingen, waardoor een opname in dezelfde maand de prognose te weinig liet tonen. Getest met een los script (geen bewegingen / alleen storting / storting + opname / alleen opname). Voorbije maanden en de rest van de prognose ongewijzigd. Gebruiksaanwijzing nog bij te werken. CACHE `bjorn-finance-v89`.
+
 ## Uit HANDOVER.md verplaatst op 5 december 2026 (nieuwste eerst)
 
 Wijzigingen per versie/datum zoals ze in §2 van HANDOVER.md stonden.

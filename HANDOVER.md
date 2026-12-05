@@ -2,7 +2,7 @@
 
 > **Naam vanaf 28/11/2026: Aurum** (deel van het ecosysteem Magnum Opus). Zichtbaar in titel, beginscherm en merk; map, webadres, database en back-up-sleutels heten nog Be finance.
 
-Stand: 5 december 2026, app-versie **v88** (live). Geschiedenis per versie: [LOGBOEK.md](LOGBOEK.md). Dit document is voor een nieuwe Claude-sessie zonder voorkennis.
+Stand: 5 december 2026, app-versie **v89** (lokaal gecommit; Bjorn pusht met `..\Push Aurum.cmd`). Geschiedenis per versie: [LOGBOEK.md](LOGBOEK.md). Dit document is voor een nieuwe Claude-sessie zonder voorkennis.
 
 > Let op: deze repo is **publiek** en GitHub Pages serveert ook dit bestand. Zet hier nooit bedragen, rekeningnummers, wachtwoorden of sleutels.
 
@@ -20,7 +20,7 @@ Doel op termijn: samen met zijn vriendin grip houden op het huishouden. Ze komt 
 
 ## 2. Huidige status
 
-**Laatste stand (5/12):** v88 staat live, GitHub en laptop zijn gelijk. Nog op iPhone en laptop te bekijken: opstartscherm 3x per dag (v88). Volgende vaste momenten: midmaandreview 10/12, maandgesprek + jaarsamenvatting 2026 op 25/12. Wat er per versie veranderde: [LOGBOEK.md](LOGBOEK.md).
+**Laatste stand (5/12):** v89 lokaal gecommit (prognose rekent met netto stortingen), Bjorn pusht. Opstartscherm 3x per dag (v88) door Bjorn goed bevonden. Volgende vaste momenten: midmaandreview 10/12, maandgesprek + jaarsamenvatting 2026 op 25/12. Wat er per versie veranderde: [LOGBOEK.md](LOGBOEK.md).
 
 **Werkt (live):**
 - Aanmelden met e-mail en wachtwoord. Nieuwe accounts aanmaken staat uit.
@@ -57,7 +57,7 @@ Doel op termijn: samen met zijn vriendin grip houden op het huishouden. Ze komt 
 - een potje "Onvoorzien";
 - afspraken voor het samenwonen (kosten verdelen).
 
-**Bekend probleem (nog niet opgelost, eerst plan en akkoord):** de Prognose trekt in de lopende maand alleen de stortingen naar potjes af (`potMoves` → `dep`), niet de opnames. Haal je in een maand ook geld uit een potje, dan toont de prognose te weinig nog te sparen (gezien op 24/11/2026, in november). Voorstel: met netto stortingen rekenen.
+**Opgelost in v89 (5/12, akkoord Bjorn):** de Prognose trok in de lopende maand alleen de stortingen naar potjes af, niet de opnames. Nu gaat het **netto** gestorte bedrag af (stortingen min opnames, nooit minder dan 0). `forecast()`: `tot - Math.max(0, echt)`.
 
 **Bewust afgewezen:** automatische update-knop, Excel-export (geschrapt in v46), het voorstel "L1" uit de analyse.
 
@@ -102,7 +102,7 @@ Be finance/
 3. Test op laptopbreedte en op iPhone-breedte (375 px). **Sla geen testgegevens op in de echte database**: test zonder op te slaan. Zet `window.confirm=()=>true` als een dialoog in de weg staat.
 
 **Uitrollen:**
-0. Pushen: Claude pusht zelf na testen (afspraak 2/12, zie CLAUDE.md en ../OVERZICHT.md). Reserve: Bjorn dubbelklikt `..\Push Aurum.cmd` (doet alleen `git push` in deze map).
+0. Pushen doet Bjorn zelf (afspraak 5/12): Claude commit lokaal, Bjorn dubbelklikt `..\Push Aurum.cmd` (doet alleen `git push` in deze map).
 1. `git rm test.html`
 2. `git add index.html sw.js`
 3. `git commit -m "vNN: korte uitleg"`, eindigend met een Co-Authored-By-regel.
