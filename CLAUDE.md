@@ -3,7 +3,7 @@
 Dit bestand wordt bij elke sessie in deze map gelezen. Houd het actueel. Lees voor de volledige achtergrond eerst [HANDOVER.md](HANDOVER.md).
 
 ## Werkmap
-- Werk **altijd** in `C:\Users\Gebruiker\OneDrive\Documenten\Magnus Opus\Be finance` (git, branch `main`).
+- Werk **altijd** in `C:\Users\Gebruiker\OneDrive\Documenten\Magnus Opus\Aurum app` (git, branch `main`).
 - Sla alles op in deze map: scripts en back-ups in `werkbestanden/`, documenten in `documenten/`, prompts in `prompts/`, maandverslagen in `logboek/`.
 - Live: https://byornn1993.github.io/Bjorn-finance/ (repo `Byornn1993/Bjorn-finance`, **publiek**).
 
@@ -25,6 +25,16 @@ Dit bestand wordt bij elke sessie in deze map gelezen. Houd het actueel. Lees vo
 - Werk na elke wijziging de gebruiksaanwijzing bij.
 - Schrap niets zonder het eerst te vragen.
 - Het Supabase-project van Be Strong, Boodschappenlijst en Our Network is een ander project. Raak het vanuit hier nooit aan.
+
+## Codekwaliteit (vanilla JS, aanvulling op `../CLAUDE.md`)
+- **Geen bouwstap:** gewone HTML, CSS en JavaScript in `index.html`. Geen frameworks, bundlers of TypeScript.
+- **Variabelen:** in nieuwe code `const` en `let`, geen `var`.
+- **Kleuren:** alleen via de bestaande CSS-variabelen.
+- **Knoppen en gebeurtenissen:**
+  - via `addEventListener` of het `el()`-patroon, geen `onclick="…"` in de HTML;
+  - geen nieuwe inline `style="…"`, behalve voor berekende waarden.
+- **Gebruikersinvoer:** via `textContent`. In `innerHTML` alleen vaste opmaak of iconen, of tekst die door de escape-hulp gaat (`esc()` in Aurum).
+- **Plaats:** nieuwe code komt bij de verwante code in het bestand, met een korte commentaarkop per blok.
 
 ## Stijl
 - Huisstijl:
