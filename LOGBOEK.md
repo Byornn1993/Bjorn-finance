@@ -4,6 +4,8 @@ Geschiedenis van wat er gebouwd en aangepast is. De huidige stand staat in [HAND
 
 ## Na 5 december 2026 (nieuwste eerst)
 
+**v90 (7/12, Unslop-ronde, Bjorns vraag, zoals Ordo lists-v113):** alleen uitzicht, geen rekenregels. Labels (`.label`, kolomkoppen `table.tx th`/`table.yr th`, groepen `table.yr tr.sec`, `.bgroup`, `.cphead`) in zinsletters zonder brede letterafstand; uitgelichte kaart `.kpi.hero` zonder gouden verloop/schaduw (gouden bedrag blijft); lijnicoontjes i.p.v. 🗑 ✏️ 🔒 bij Dashboard/Spaarpotjes indelen en Indeling aanpassen. CSS-blok "Unslop-ronde" onderaan de stijl. Getest met een nep-Supabase en verzonnen data (gsm + laptop, licht), geen JS-fouten. Vergelijking: `../Design apps/aurum-athanor-unslop-voor-na.html`. Gebruiksaanwijzing nog bij te werken (schermafbeeldingen). CACHE `bjorn-finance-v90`.
+
 **v89 (5/12, Bjorns akkoord op het voorstel):** Prognose: in de lopende maand gaat nu het **netto** gestorte bedrag af van wat er nog gespaard moet worden (stortingen min opnames uit potjes, nooit minder dan 0). Vroeger alleen de stortingen, waardoor een opname in dezelfde maand de prognose te weinig liet tonen. Getest met een los script (geen bewegingen / alleen storting / storting + opname / alleen opname). Voorbije maanden en de rest van de prognose ongewijzigd. Gebruiksaanwijzing nog bij te werken. CACHE `bjorn-finance-v89`.
 
 ## Uit HANDOVER.md verplaatst op 5 december 2026 (nieuwste eerst)

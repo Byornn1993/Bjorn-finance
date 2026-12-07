@@ -605,6 +605,14 @@ html { touch-action: manipulation; }
   body, body * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   input, textarea, select, [contenteditable], [contenteditable] *, .select-text, .select-text * { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
 }
+
+/* ══ Unslop-ronde (7/12, zoals Ordo lists-v113): rustiger zonder de huisstijl te verlaten ══
+   labels in zinsletters i.p.v. HOOFDLETTERS met brede spatiëring, de uitgelichte kaart zonder gouden verloop
+   (goud blijft voor het bedrag), lijnicoontjes i.p.v. emoji (in de code). */
+.label,table.tx th,.bgroup,table.yr th,table.yr tr.sec td,.cphead{text-transform:none!important;letter-spacing:0!important}
+.label{font-size:12.5px;font-weight:600}
+table.tx th,table.yr th,.bgroup,.cphead{font-size:12.5px}
+.kpi.hero{background:var(--card);box-shadow:none;border-color:var(--line)}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pvBlur"><feGaussianBlur stdDeviation="4"/></filter></svg>
 
@@ -1397,7 +1405,7 @@ function dashHiddenChips(){const L=LAYOUT[ui.dash.page].types.flatMap(t=>dashHid
   return '<span class="dkhid"><b>Verborgen:</b> '+L.map(([t,k])=>'<button class="btn small" type="button" data-act="dash-show" data-dk="'+t+':'+k+'">+ '+esc(dashLabel(k))+'</button>').join(' ')+'</span>'}
 // Uitleg + knoppen bovenaan terwijl je een pagina indeelt
 function layoutHelp(){const n=LAYOUT[ui.dash.page].name;
-  return '<div class="dkhelp"><span>'+(isWide()?'Sleep de vakjes en blokken naar de plek die je wil, of gebruik de pijltjes.':'Gebruik de pijltjes om een vakje of blok te verplaatsen.')+' Met 🗑 haal je iets van je '+n+'; je gegevens blijven bewaard.'+dashHiddenChips()+'</span><div class="actions"><button class="btn small ghost" type="button" data-act="dash-reset">Standaard herstellen</button><button class="btn small" type="button" data-act="dash-cancel">Annuleren</button><button class="btn small primary" type="button" data-act="dash-save">Klaar</button></div></div>'}
+  return '<div class="dkhelp"><span>'+(isWide()?'Sleep de vakjes en blokken naar de plek die je wil, of gebruik de pijltjes.':'Gebruik de pijltjes om een vakje of blok te verplaatsen.')+' Met het vuilbakje haal je iets van je '+n+'; je gegevens blijven bewaard.'+dashHiddenChips()+'</span><div class="actions"><button class="btn small ghost" type="button" data-act="dash-reset">Standaard herstellen</button><button class="btn small" type="button" data-act="dash-cancel">Annuleren</button><button class="btn small primary" type="button" data-act="dash-save">Klaar</button></div></div>'}
 // Bewaarde volgorde, aangevuld met nieuwe onderdelen en zonder onderdelen die niet meer bestaan.
 function dashOrder(type){
   const src=layoutEditing(type)?ui.dash[type]:layoutStored(type)[type];
@@ -1407,7 +1415,7 @@ function dashOrder(type){
 function dashItems(type,map){
   const hid=dashHidden(type), o=dashOrder(type).filter(k=>!hid.includes(k));
   if(!layoutEditing(type))return o.map(k=>map[k]).join('');
-  return o.map((k,i)=>'<div class="dk" draggable="true" data-dk="'+type+':'+k+'"><div class="dkbar"><button type="button" data-act="dash-move" data-dk="'+type+':'+k+'" data-dir="-1" aria-label="Eén plek naar voren"'+(i?'':' disabled')+'>◀</button><button type="button" data-act="dash-move" data-dk="'+type+':'+k+'" data-dir="1" aria-label="Eén plek naar achteren"'+(i<o.length-1?'':' disabled')+'>▶</button><button type="button" data-act="dash-hide" data-dk="'+type+':'+k+'" aria-label="'+esc(dashLabel(k))+' verbergen" title="Verbergen">🗑</button></div>'+map[k]+'</div>').join('');
+  return o.map((k,i)=>'<div class="dk" draggable="true" data-dk="'+type+':'+k+'"><div class="dkbar"><button type="button" data-act="dash-move" data-dk="'+type+':'+k+'" data-dir="-1" aria-label="Eén plek naar voren"'+(i?'':' disabled')+'>◀</button><button type="button" data-act="dash-move" data-dk="'+type+':'+k+'" data-dir="1" aria-label="Eén plek naar achteren"'+(i<o.length-1?'':' disabled')+'>▶</button><button type="button" data-act="dash-hide" data-dk="'+type+':'+k+'" aria-label="'+esc(dashLabel(k))+' verbergen" title="Verbergen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></button></div>'+map[k]+'</div>').join('');
 }
 function dashMove(src,dst,dir){
   const [type,k]=src.split(':'); const o=dashOrder(type); const i=o.indexOf(k); if(i<0)return;
@@ -1599,7 +1607,7 @@ function viewLayout(){
       h+='<div class="layrow'+(c?'':' gap')+'"><span class="nm">'+(c?esc(c===SAVE_CAT?'Sparen / beleggen (overig)':c)+(fixed?' <span class="small muted">(vast)</span>':''):'— lege rij —')+'</span>'+
         btn('lay-up',g.id,i,'↑','Hoger',!i)+btn('lay-down',g.id,i,'↓','Lager',i===list.length-1)+
         (c&&others.length?'<select class="sel" data-act="lay-move" data-g="'+g.id+'" data-i="'+i+'" aria-label="Verplaats naar groep"><option value="">Naar…</option>'+others.map(o=>'<option value="'+o.id+'">'+esc(o.name)+'</option>').join('')+'</select>':'')+
-        (c&&!fixed?btn('lay-ren',g.id,i,'✏️','Hernoemen'):'')+(!fixed?btn('lay-del',g.id,i,'🗑','Verwijderen'):'')+'</div>';
+        (c&&!fixed?btn('lay-ren',g.id,i,'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>','Hernoemen'):'')+(!fixed?btn('lay-del',g.id,i,'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>','Verwijderen'):'')+'</div>';
     });
     h+='</div><div class="actions" style="margin-top:10px"><button class="btn small" type="button" data-act="lay-add" data-g="'+g.id+'">'+ICON.plus+'Categorie</button><button class="btn small" type="button" data-act="lay-gap" data-g="'+g.id+'">'+ICON.plus+'Lege rij</button></div></section>';
   }
@@ -1695,7 +1703,7 @@ function viewYear(){
       if(r===TERUG_ROW&&!d.terugInfo.some(Boolean))continue;
       const vals=r===TERUG_ROW?d.terugInfo.map(v=>-v):src.map((o,m)=>(o[r]||0)+(s.id==='vrij'&&r===POT_ROW?d.potInfo[m]:0));
       const noDrill=r===POT_ROW||r===CARRY_ROW||r===TERUG_ROW||r.startsWith('pot:');
-      t+='<tr>'+(R&&renOk(r)?'<td><input class="rin'+(R.v[r]!=null&&R.v[r].trim()!==r?' changed':'')+(R.bad===r?' bad':'')+'" data-c="'+esc(r)+'" value="'+esc(R.v[r]!=null?R.v[r]:r)+'" maxlength="60" autocomplete="off" aria-label="Naam van '+esc(r)+'"></td>':'<td title="'+esc(label)+'">'+esc(label)+(R&&FIXED_CATS.includes(r)?' <span title="Vaste categorie: vangt transacties zonder categorie op">🔒</span>':''))+(r===POT_ROW?' <span class="small muted">(uit potjes)</span>':'')+(r===TERUG_ROW?' <span class="small muted">(al afgetrokken per categorie)</span>':'')+(R&&renOk(r)?'':'</td>')+vals.map((v,m)=>cell(v,cc(m),noDrill?null:{m:m+1,c:r})).join('')+cell(r===CARRY_ROW?0:sum(vals),' yt')+'</tr>'}
+      t+='<tr>'+(R&&renOk(r)?'<td><input class="rin'+(R.v[r]!=null&&R.v[r].trim()!==r?' changed':'')+(R.bad===r?' bad':'')+'" data-c="'+esc(r)+'" value="'+esc(R.v[r]!=null?R.v[r]:r)+'" maxlength="60" autocomplete="off" aria-label="Naam van '+esc(r)+'"></td>':'<td title="'+esc(label)+'">'+esc(label)+(R&&FIXED_CATS.includes(r)?' <span title="Vaste categorie: vangt transacties zonder categorie op"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>':''))+(r===POT_ROW?' <span class="small muted">(uit potjes)</span>':'')+(r===TERUG_ROW?' <span class="small muted">(al afgetrokken per categorie)</span>':'')+(R&&renOk(r)?'':'</td>')+vals.map((v,m)=>cell(v,cc(m),noDrill?null:{m:m+1,c:r})).join('')+cell(r===CARRY_ROW?0:sum(vals),' yt')+'</tr>'}
     t+='<tr class="tot"><td>'+esc(s.total)+'</td>'+secTot[si].map((v,m)=>cell(v,cc(m))).join('')+cell(sum(secTot[si])-(si===0?cTot:0),' yt')+'</tr>';
     if(s.id==='in'&&tPot)t+='<tr class="info"><td title="Uit spaarpotjes (geen inkomen)">Uit spaarpotjes <span class="small muted">(geen inkomen)</span></td>'+potM.map((v,m)=>cell(v,cc(m))).join('')+cell(tPot,' yt')+'</tr>';
   });
@@ -1703,7 +1711,7 @@ function viewYear(){
   t+='<tr class="tot"><td>Totaal uitgaven</td>'+expM.map((v,m)=>cell(v,cc(m))).join('')+cell(tEx,' yt')+'</tr>';
   t+='<tr class="grand"><td>Netto saldo (inkomsten − uitgaven'+(tPot?' + uit potjes':'')+')</td>'+netM.map((v,m)=>{const r=round2(v);return r?'<td class="'+(r<0?'neg':'pos')+cc(m)+'">'+fmt(r)+'</td>':'<td class="z'+cc(m)+'">–</td>'}).join('')+'<td class="yt '+(tNet<0?'neg':'pos')+'">'+fmt(tNet)+'</td></tr>';
   t+='</tbody></table></div>';
-  h+='<section class="card" style="padding:0;overflow:hidden"><div style="padding:16px 18px 10px"><h2>Overzicht per categorie</h2><div class="cap" style="margin:0">Tik op een bedrag om de transacties te zien'+(isWide()?'':'. Veeg opzij voor alle maanden')+'</div>'+(R?'<div class="note" role="'+(R.msg?'alert':'note')+'" style="margin:10px 0 0">'+(R.msg||'Namen met een 🔒 vangen transacties zonder categorie op en blijven daarom staan.')+'</div>':'')+'</div>'+t+'</section>'+chart;
+  h+='<section class="card" style="padding:0;overflow:hidden"><div style="padding:16px 18px 10px"><h2>Overzicht per categorie</h2><div class="cap" style="margin:0">Tik op een bedrag om de transacties te zien'+(isWide()?'':'. Veeg opzij voor alle maanden')+'</div>'+(R?'<div class="note" role="'+(R.msg?'alert':'note')+'" style="margin:10px 0 0">'+(R.msg||'Namen met een slotje vangen transacties zonder categorie op en blijven daarom staan.')+'</div>':'')+'</div>'+t+'</section>'+chart;
   if(tPot)h+='<div class="note">Geld uit je spaarpotjes is geen inkomen: je had het al gespaard van je loon. Het staat daarom apart onder Totaal inkomsten en telt alleen mee voor het netto saldo.</div>';
   if(!active)h+='<div class="note">Voor '+y+' zijn nog geen transacties. Zodra je iets boekt met een datum in '+y+', vult dit overzicht zich vanzelf.</div>';
   return h;
