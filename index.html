@@ -295,6 +295,15 @@ table.yr thead th.cur{background:linear-gradient(color-mix(in srgb,var(--accent)
 table.yr thead th:first-child{z-index:4}
 .delta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-block}
 table.yr .cur{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+/* Jaaroverzicht: de rij onder de muis (laptop) of de aangetikte rij (gsm, tik op de naam) licht goud op, zoals de huidige maand; het kruispunt met die maand sterker */
+@media (hover:hover){
+table.yr:not(.pt):not(.ren) tbody tr:not(.sec):not(.gap):hover td{background:color-mix(in srgb,var(--accent) 20%,transparent)}
+table.yr:not(.pt):not(.ren) tbody tr:not(.sec):not(.gap):hover td.cur{background:color-mix(in srgb,var(--accent) 36%,transparent)}
+table.yr:not(.pt):not(.ren) tbody tr:not(.sec):not(.gap):hover td:first-child{background:linear-gradient(color-mix(in srgb,var(--accent) 20%,transparent),color-mix(in srgb,var(--accent) 20%,transparent)),var(--card-solid);box-shadow:inset 3px 0 0 var(--accent)}
+}
+table.yr:not(.pt):not(.ren) tbody tr:not(.sec):not(.gap).hl td{background:color-mix(in srgb,var(--accent) 20%,transparent)}
+table.yr:not(.pt):not(.ren) tbody tr:not(.sec):not(.gap).hl td.cur{background:color-mix(in srgb,var(--accent) 36%,transparent)}
+table.yr:not(.pt):not(.ren) tbody tr:not(.sec):not(.gap).hl td:first-child{background:linear-gradient(color-mix(in srgb,var(--accent) 20%,transparent),color-mix(in srgb,var(--accent) 20%,transparent)),var(--card-solid);box-shadow:inset 3px 0 0 var(--accent)}
 table.yr th.cur{color:var(--accent-text);font-weight:800;box-shadow:inset 0 -3px 0 var(--accent)}
 table.yr th button{all:unset;cursor:pointer;padding:2px 4px;border-radius:6px} table.yr th button:hover{background:var(--surface-2)}
 .laylist .layrow{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--line)}
@@ -1703,7 +1712,7 @@ function viewYear(){
       if(r===TERUG_ROW&&!d.terugInfo.some(Boolean))continue;
       const vals=r===TERUG_ROW?d.terugInfo.map(v=>-v):src.map((o,m)=>(o[r]||0)+(s.id==='vrij'&&r===POT_ROW?d.potInfo[m]:0));
       const noDrill=r===POT_ROW||r===CARRY_ROW||r===TERUG_ROW||r.startsWith('pot:');
-      t+='<tr>'+(R&&renOk(r)?'<td><input class="rin'+(R.v[r]!=null&&R.v[r].trim()!==r?' changed':'')+(R.bad===r?' bad':'')+'" data-c="'+esc(r)+'" value="'+esc(R.v[r]!=null?R.v[r]:r)+'" maxlength="60" autocomplete="off" aria-label="Naam van '+esc(r)+'"></td>':'<td title="'+esc(label)+'">'+esc(label)+(R&&FIXED_CATS.includes(r)?' <span title="Vaste categorie: vangt transacties zonder categorie op"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>':''))+(r===POT_ROW?' <span class="small muted">(uit potjes)</span>':'')+(r===TERUG_ROW?' <span class="small muted">(al afgetrokken per categorie)</span>':'')+(R&&renOk(r)?'':'</td>')+vals.map((v,m)=>cell(v,cc(m),noDrill?null:{m:m+1,c:r})).join('')+cell(r===CARRY_ROW?0:sum(vals),' yt')+'</tr>'}
+      t+='<tr data-r="'+esc(r)+'"'+(ui.hlRow===r?' class="hl"':'')+'>'+(R&&renOk(r)?'<td><input class="rin'+(R.v[r]!=null&&R.v[r].trim()!==r?' changed':'')+(R.bad===r?' bad':'')+'" data-c="'+esc(r)+'" value="'+esc(R.v[r]!=null?R.v[r]:r)+'" maxlength="60" autocomplete="off" aria-label="Naam van '+esc(r)+'"></td>':'<td title="'+esc(label)+'">'+esc(label)+(R&&FIXED_CATS.includes(r)?' <span title="Vaste categorie: vangt transacties zonder categorie op"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>':''))+(r===POT_ROW?' <span class="small muted">(uit potjes)</span>':'')+(r===TERUG_ROW?' <span class="small muted">(al afgetrokken per categorie)</span>':'')+(R&&renOk(r)?'':'</td>')+vals.map((v,m)=>cell(v,cc(m),noDrill?null:{m:m+1,c:r})).join('')+cell(r===CARRY_ROW?0:sum(vals),' yt')+'</tr>'}
     t+='<tr class="tot"><td>'+esc(s.total)+'</td>'+secTot[si].map((v,m)=>cell(v,cc(m))).join('')+cell(sum(secTot[si])-(si===0?cTot:0),' yt')+'</tr>';
     if(s.id==='in'&&tPot)t+='<tr class="info"><td title="Uit spaarpotjes (geen inkomen)">Uit spaarpotjes <span class="small muted">(geen inkomen)</span></td>'+potM.map((v,m)=>cell(v,cc(m))).join('')+cell(tPot,' yt')+'</tr>';
   });
@@ -2211,6 +2220,13 @@ document.addEventListener('input',e=>{const t=e.target; if(!ui.ren||!t.classList
 document.addEventListener('keydown',e=>{const t=e.target; if(!ui.ren||!t.classList||!t.classList.contains('rin'))return;
   if(e.key==='Enter'){e.preventDefault();const all=[...document.querySelectorAll('.rin')],k=all.indexOf(t);if(all[k+1])all[k+1].focus();else{const b=document.querySelector('[data-act="ren-save"]');if(b)b.focus()}}
   if(e.key==='Escape'){e.stopPropagation();t.value=t.dataset.c;delete ui.ren.v[t.dataset.c];t.classList.remove('changed','bad')}},true);
+// Jaaroverzicht: tik op de naam van een categorie = die rij licht goud (vooral voor de gsm); nog eens tikken = uit
+document.addEventListener('click',e=>{
+  const td=e.target.closest('table.yr tr[data-r] > td:first-child'); if(!td||e.target.closest('input'))return;
+  const tr=td.parentElement; ui.hlRow=ui.hlRow===tr.dataset.r?null:tr.dataset.r;
+  tr.closest('tbody').querySelectorAll('tr.hl').forEach(x=>x.classList.remove('hl'));
+  if(ui.hlRow)tr.classList.add('hl');
+});
 document.addEventListener('click',async e=>{
   const el=e.target.closest('[data-act]'); if(!el)return; const act=el.dataset.act;
   if(act==='scrim'){if(e.target===el){if(F)askCloseSheet(); else if(SF)askCloseSale(); else if(MORE)closeMore(); else closeSheet(true)}return}
