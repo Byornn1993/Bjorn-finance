@@ -4,6 +4,8 @@ Geschiedenis van wat er gebouwd en aangepast is. De huidige stand staat in [HAND
 
 ## Na 5 december 2026 (nieuwste eerst)
 
+**v96 (10/12, Bjorn: "panelen een tintje voller", ook in Ordo lists-v122):** `--card` donker 55% → 68%, licht 75% → 85% (kaarten en tegels). Glazen menu ongewijzigd. Getest met het echte stijlblad. CACHE `bjorn-finance-v96`.
+
 **v95 (10/12, Bjorn: "nog 2 tintjes zachter", ook in Ordo lists-v121):** `--bg-dim` van 72% naar 82% (donker en licht). Getest met het echte stijlblad. CACHE `bjorn-finance-v95`.
 
 **v94 (10/12, Bjorn: "nog iets zachter", ook in Ordo lists-v120):** achtergrond zachter: `--bg-dim` van 62% naar 72% (donker en licht). Getest met het echte stijlblad (laptop + gsm, donker + licht). CACHE `bjorn-finance-v94`.
