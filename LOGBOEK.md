@@ -4,6 +4,8 @@ Geschiedenis van wat er gebouwd en aangepast is. De huidige stand staat in [HAND
 
 ## Na 5 december 2026 (nieuwste eerst)
 
+**v95 (10/12, Bjorn: "nog 2 tintjes zachter", ook in Ordo lists-v121):** `--bg-dim` van 72% naar 82% (donker en licht). Getest met het echte stijlblad. CACHE `bjorn-finance-v95`.
+
 **v94 (10/12, Bjorn: "nog iets zachter", ook in Ordo lists-v120):** achtergrond zachter: `--bg-dim` van 62% naar 72% (donker en licht). Getest met het echte stijlblad (laptop + gsm, donker + licht). CACHE `bjorn-finance-v94`.
 
 **v93 (10/12, Bjorn: "voer dit ook uit bij Aurum"):** hoogtelijnen-achtergrond zoals Ordo lists-v119: Bjorns bureaubladachtergrond op de vaste laag `body::before` (`--bg-topo`), een tint zachter (`--bg-dim` 62%); donker = origineel, licht = crème versie; staand scherm = gedraaide kaart. Ook voor licht-volgens-toestel (`prefers-color-scheme`). Vier jpg-bestanden in `achtergrond/` (dezelfde als Ordo). Alleen uitzicht. Getest met het echte stijlblad (laptop + gsm, donker + licht: juiste afbeelding geladen, geen fouten); niet op een echte iPhone. Gebruiksaanwijzing nog bij te werken. CACHE `bjorn-finance-v93`.

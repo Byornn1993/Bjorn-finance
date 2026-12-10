@@ -36,11 +36,11 @@ html,body{height:100%}
 html{background:var(--bg)}
 /* Achtergrondgloed op een vaste laag: iOS negeert background-attachment:fixed. --surface blijft dekkend voor sheets en knoppen, --card is doorschijnend. */
 /* Hoogtelijnen (Bjorns bureaubladachtergrond, zoals Ordo lists-v119) achter alles, een tint zachter (--bg-dim) voor contrast. Staand scherm = de kaart een kwartslag gedraaid. */
-:root{--bg-topo:url("achtergrond/topo-donker.jpg");--bg-dim:linear-gradient(rgba(16,20,24,.72),rgba(16,20,24,.72))}
+:root{--bg-topo:url("achtergrond/topo-donker.jpg");--bg-dim:linear-gradient(rgba(16,20,24,.82),rgba(16,20,24,.82))}
 @media (orientation:portrait){:root{--bg-topo:url("achtergrond/topo-donker-staand.jpg")}}
-@media (prefers-color-scheme:light){:root:not([data-theme]){--bg-topo:url("achtergrond/topo-licht.jpg");--bg-dim:linear-gradient(rgba(251,246,238,.72),rgba(251,246,238,.72))}}
+@media (prefers-color-scheme:light){:root:not([data-theme]){--bg-topo:url("achtergrond/topo-licht.jpg");--bg-dim:linear-gradient(rgba(251,246,238,.82),rgba(251,246,238,.82))}}
 @media (prefers-color-scheme:light) and (orientation:portrait){:root:not([data-theme]){--bg-topo:url("achtergrond/topo-licht-staand.jpg")}}
-:root[data-theme="light"]{--bg-topo:url("achtergrond/topo-licht.jpg");--bg-dim:linear-gradient(rgba(251,246,238,.72),rgba(251,246,238,.72))}
+:root[data-theme="light"]{--bg-topo:url("achtergrond/topo-licht.jpg");--bg-dim:linear-gradient(rgba(251,246,238,.82),rgba(251,246,238,.82))}
 @media (orientation:portrait){:root[data-theme="light"]{--bg-topo:url("achtergrond/topo-licht-staand.jpg")}}
 body::before{content:"";position:fixed;top:0;left:0;right:0;z-index:-1;height:100vh;height:100lvh;pointer-events:none;background-color:var(--bg);background-image:var(--bg-dim),var(--bg-glow),var(--bg-topo);background-size:cover;background-position:center}
 body{background:transparent;color:var(--fg);font-family:var(--font-body);font-size:15px;line-height:1.45;font-feature-settings:"cv11","ss01";-webkit-font-smoothing:antialiased}
