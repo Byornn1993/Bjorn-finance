@@ -920,8 +920,10 @@ const BUCKET='bonnetjes';
 const COLS=['tx','pots','balance','networth','prognose'];
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 let session=null, authState='laden', loginUi={email:lsGet('bf-email')||'',busy:false,err:''};
+// v97: potjes overal in de volgorde van de prognose (Safety, Huisvader, Fun); andere potjes daarna, op volgnummer.
+function potCompare(a,b){const r=p=>{const i=PLAN_ORDER.indexOf(p.id);return i<0?PLAN_ORDER.length:i};return r(a)-r(b)||(a.order||0)-(b.order||0)}
 function sortCol(c){
-  if(c==='pots')S.pots.sort((a,b)=>(a.order||0)-(b.order||0));
+  if(c==='pots')S.pots.sort(potCompare);
   if(c==='balance')S.balance.sort((a,b)=>(a.order||0)-(b.order||0));
   if(c==='networth')S.networth.sort((a,b)=>String(a.month).localeCompare(String(b.month)));
 }
@@ -1830,7 +1832,7 @@ function viewPots(){
   }
   const P=prognoseParts();
   const map={...potBlk,
-    kpis:'<div class="pblok"><h2 class="sect" id="prognose">Prognose</h2><div class="sub" style="margin-bottom:12px">Eerst Safety vol, dan Huis &amp; tuin, dan Fun. Wat daarna overblijft is extra spaargeld.</div>'+P.kpis+'</div>',
+    kpis:'<div class="pblok"><h2 class="sect" id="prognose">Prognose</h2><div class="sub" style="margin-bottom:12px">Eerst Safety vol, dan Huisvader, dan Fun. Wat daarna overblijft is extra spaargeld.</div>'+P.kpis+'</div>',
     grafiek:P.grafiek?'<div class="pblok">'+P.grafiek+'</div>':'', tabel:P.tabel?'<div class="pblok">'+P.tabel+'</div>':'', instellen:P.instellen?'<div class="pblok">'+P.instellen+'</div>':''};
   // In indeelmodus ook lege blokken tonen, zodat je ze kunt plaatsen
   if(E)for(const k in map)if(!map[k])map[k]='<div class="pblok"><section class="card"><span class="muted small">'+esc(dashLabel(k))+' (nog leeg)</span></section></div>';

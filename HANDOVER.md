@@ -2,7 +2,7 @@
 
 > **Naam vanaf 28/11/2026: Aurum** (deel van het ecosysteem Magnum Opus). Zichtbaar in titel, beginscherm en merk; map, webadres, database en back-up-sleutels heten nog Be finance.
 
-Stand: 10 december 2026, app-versie **v96** (lokaal gecommit; Bjorn pusht met `..\Push Aurum.cmd`). Geschiedenis per versie: [LOGBOEK.md](LOGBOEK.md). Dit document is voor een nieuwe Claude-sessie zonder voorkennis.
+Stand: 10 december 2026, app-versie **v97** (lokaal gecommit; Bjorn pusht met `..\Push Aurum.cmd`). Geschiedenis per versie: [LOGBOEK.md](LOGBOEK.md). Dit document is voor een nieuwe Claude-sessie zonder voorkennis.
 
 > Let op: deze repo is **publiek** en GitHub Pages serveert ook dit bestand. Zet hier nooit bedragen, rekeningnummers, wachtwoorden of sleutels.
 
@@ -20,7 +20,7 @@ Doel op termijn: samen met zijn vriendin grip houden op het huishouden. Ze komt 
 
 ## 2. Huidige status
 
-**Laatste stand (10/12):** v96 lokaal gecommit (panelen een tintje voller; v95: achtergrond zachter). v93: hoogtelijnen-achtergrond zoals Ordo. v92: netto spaarpercentage naast het bruto. v91 live (Jaaroverzicht: rij onder de muis of aangetikte rij licht goud). v90: Unslop-ronde. v89 live (prognose rekent met netto stortingen; nog op iPhone/laptop te bekijken). Op 7/12 is de git-geschiedenis herschreven om bedragen te wissen (alle commitcodes van vóór 7/12 zijn veranderd; lokaal back-uptakje `backup-voor-opkuis-2026-12-07` met de oude geschiedenis, niet pushen). Opstartscherm 3x per dag (v88) door Bjorn goed bevonden. Volgende vaste momenten: midmaandreview 10/12, maandgesprek + jaarsamenvatting 2026 op 25/12. Wat er per versie veranderde: [LOGBOEK.md](LOGBOEK.md).
+**Laatste stand (10/12):** v97 lokaal gecommit (potjes in volgorde Safety, Huisvader, Fun; Onderhoudspotje heet nu Huisvaderpotje). v96: panelen een tintje voller; v95: achtergrond zachter. v93: hoogtelijnen-achtergrond zoals Ordo. v92: netto spaarpercentage naast het bruto. v91 live (Jaaroverzicht: rij onder de muis of aangetikte rij licht goud). v90: Unslop-ronde. v89 live (prognose rekent met netto stortingen; nog op iPhone/laptop te bekijken). Op 7/12 is de git-geschiedenis herschreven om bedragen te wissen (alle commitcodes van vóór 7/12 zijn veranderd; lokaal back-uptakje `backup-voor-opkuis-2026-12-07` met de oude geschiedenis, niet pushen). Opstartscherm 3x per dag (v88) door Bjorn goed bevonden. Volgende vaste momenten: midmaandreview 10/12, maandgesprek + jaarsamenvatting 2026 op 25/12. Wat er per versie veranderde: [LOGBOEK.md](LOGBOEK.md).
 
 **Werkt (live):**
 - Aanmelden met e-mail en wachtwoord. Nieuwe accounts aanmaken staat uit.
