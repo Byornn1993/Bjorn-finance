@@ -1574,7 +1574,7 @@ function prognoseParts(){
 const POT_ROW='Spaarpotjes';
 // De regels per blok komen uit de indeling van de groep (grp); extra = regels die de app zelf maakt.
 const YEAR_LAYOUT=[
-  {id:'in',grp:'inkomen',name:'Inkomsten',extra:[CARRY_ROW],total:'Totaal inkomsten'},
+  {id:'in',grp:'inkomen',name:'Inkomsten',extra:[CARRY_ROW],total:'Totaal'},
   {id:'vast',grp:'vast',name:'Uitgaven — vaste lasten',total:'Totaal vaste lasten'},
   {id:'vrij',grp:'vrij',name:'Uitgaven — vrije tijd & dagelijks leven',extra:[POT_ROW,TERUG_ROW],total:'Totaal vrije tijd & dagelijks leven'},
   {id:'spaar',grp:'spaar',name:'Uitgaven — sparen & beleggen',total:'Totaal sparen & beleggen'}
@@ -1730,7 +1730,7 @@ function viewYear(){
   t+='<tr class="grand"><td>Netto saldo (inkomsten − uitgaven'+(tPot?' + uit potjes':'')+')</td>'+netM.map((v,m)=>{const r=round2(v);return r?'<td class="'+(r<0?'neg':'pos')+cc(m)+'">'+fmt(r)+'</td>':'<td class="z'+cc(m)+'">–</td>'}).join('')+'<td class="yt '+(tNet<0?'neg':'pos')+'">'+fmt(tNet)+'</td></tr>';
   t+='</tbody></table></div>';
   h+='<section class="card" style="padding:0;overflow:hidden"><div style="padding:16px 18px 10px"><h2>Overzicht per categorie</h2><div class="cap" style="margin:0">Tik op een bedrag om de transacties te zien'+(isWide()?'':'. Veeg opzij voor alle maanden')+'</div>'+(R?'<div class="note" role="'+(R.msg?'alert':'note')+'" style="margin:10px 0 0">'+(R.msg||'Namen met een slotje vangen transacties zonder categorie op en blijven daarom staan.')+'</div>':'')+'</div>'+t+'</section>'+chart;
-  if(tPot)h+='<div class="note">Geld uit je spaarpotjes is geen inkomen: je had het al gespaard van je loon. Het staat daarom apart onder Totaal inkomsten en telt alleen mee voor het netto saldo.</div>';
+  if(tPot)h+='<div class="note">Geld uit je spaarpotjes is geen inkomen: je had het al gespaard van je loon. Het staat daarom apart onder Totaal en telt alleen mee voor het netto saldo.</div>';
   if(!active)h+='<div class="note">Voor '+y+' zijn nog geen transacties. Zodra je iets boekt met een datum in '+y+', vult dit overzicht zich vanzelf.</div>';
   return h;
 }

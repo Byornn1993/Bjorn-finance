@@ -4,6 +4,8 @@ Geschiedenis van wat er gebouwd en aangepast is. De huidige stand staat in [HAND
 
 ## Na 5 december 2026 (nieuwste eerst)
 
+**v98 (10/12, Bjorns vraag):** Jaaroverzicht, tabel: de rij "Totaal inkomsten" heet nu "Totaal" (alleen de naam; berekening ongewijzigd). De tegel Totaal inkomsten bovenaan blijft. Getest: syntaxcontrole in Node; niet in de browser. CACHE `bjorn-finance-v98`.
+
 **v97 (10/12, Bjorns vraag + akkoord):** potjes overal in de volgorde van de prognose: Safety, Huisvader, Fun (`potCompare` in `sortCol`, volgens `PLAN_ORDER`; andere potjes daarna op volgnummer). Data: potje `onderhoud` hernoemd naar Huisvaderpotje (alleen het veld `name`, eerst getest op PGlite, back-up in `werkbestanden/`). Tekst prognose: "dan Huisvader, dan Fun". Uitgavencategorie Onderhoud huis blijft. Getest: syntaxcontrole en volgordetest in Node; niet in de browser of op een iPhone. Gebruiksaanwijzing (Claude Doc) bijgewerkt. CACHE `bjorn-finance-v97`.
 
 **v96 (10/12, Bjorn: "panelen een tintje voller", ook in Ordo lists-v122):** `--card` donker 55% → 68%, licht 75% → 85% (kaarten en tegels). Glazen menu ongewijzigd. Getest met het echte stijlblad. CACHE `bjorn-finance-v96`.
