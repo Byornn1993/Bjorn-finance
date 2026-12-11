@@ -244,8 +244,8 @@ table.tx tfoot td{font-weight:600;background:var(--surface-2);padding:10px 8px}
 .btotal{display:flex;justify-content:space-between;padding:12px 0 2px;font-weight:700;font-family:var(--font-display)}
 .equity{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
 .equity .big{font-family:var(--font-display);font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.025em;color:var(--accent)}
-.check{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px}
-.check.ok{background:var(--pos-soft);color:var(--pos)} .check.bad{background:var(--neg-soft);color:var(--neg)}
+.check{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500} /* v100: stille tekst, geen pil */
+.check.ok{color:var(--muted)} .check.bad{color:var(--neg)}
 .note{font-size:13.5px;color:var(--muted);background:var(--surface-2);border-radius:12px;padding:12px 14px;max-width:72ch}
 
 /* Sheet */
@@ -288,7 +288,7 @@ table.yr th,table.yr td{padding:7px 8px;border-bottom:1px solid var(--line-2);te
 table.yr th{background:var(--surface-2);font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:600;position:sticky;top:0}
 table.yr th:first-child,table.yr td:first-child{position:sticky;left:0;background:var(--card-solid);text-align:left;z-index:1;max-width:230px;overflow:hidden;text-overflow:ellipsis;border-right:1px solid var(--line-2)}
 table.yr th:first-child{background:var(--surface-2);z-index:2}
-table.yr tr.sec td{background:var(--surface-2);font-family:var(--font-display);font-weight:700;font-size:12.5px;letter-spacing:.03em;text-transform:uppercase;color:var(--accent);text-align:left}
+table.yr tr.sec td{background:var(--surface-2);font-family:var(--font-display);font-weight:600;font-size:13px;color:var(--fg);text-align:left} /* v100: geen goud en geen hoofdletters */
 table.yr tr.sec td:first-child{background:var(--surface-2)}
 table.yr tr.tot td{font-weight:700;border-bottom:2px solid var(--line)}
 table.yr tr.grand td{font-weight:700;font-family:var(--font-display);background:var(--accent-soft)}
@@ -1694,7 +1694,7 @@ function viewYear(){
   if(ui.lay)return viewLayout();
   const y=ui.y, d=yearData(y), ys=yearsAvailable();
   const curM=ui.m-1; // aangeduide maand: standaard de huidige, kies een andere door op de maand te tikken
-  const cell=(v,cls,drill)=>{const r=round2(v);if(!r)return '<td class="z'+cls+'">–</td>';return '<td class="'+cls.trim()+'">'+(drill?'<button class="cell" type="button" data-act="drill" data-m="'+drill.m+'" data-c="'+esc(drill.c)+'">'+fmt(r)+'</button>':fmt(r))+'</td>'};
+  const cell=(v,cls,drill)=>{const r=round2(v);if(!r)return '<td class="z'+cls+'"></td>';return '<td class="'+cls.trim()+'">'+(drill?'<button class="cell" type="button" data-act="drill" data-m="'+drill.m+'" data-c="'+esc(drill.c)+'">'+fmt(r)+'</button>':fmt(r))+'</td>'};
   const cc=m=>m===curM?' cur':'';
   const R=ui.ren;
   let h='<div class="head"><div><h1>Jaaroverzicht '+y+'</h1><div class="sub">'+(R?'Tik op een naam om hem aan te passen. Wordt overal in Aurum doorgevoerd.':'Inkomsten en uitgaven per maand, automatisch uit je transacties')+'</div></div>'+(R?'<div class="actions"><button class="btn ghost" type="button" data-act="ren-cancel">Annuleren</button><button class="btn primary" type="button" data-act="ren-save">Bewaren</button></div>':'<div class="monthnav"><button class="iconbtn" type="button" data-act="yprev" aria-label="Vorig jaar">'+ICON.left+'</button><label for="selYJ" style="position:absolute;left:-9999px">Jaar</label><select id="selYJ" class="sel" data-act="sety">'+ys.map(v=>'<option'+(v===y?' selected':'')+'>'+v+'</option>').join('')+'<option value="new">+ Nieuw jaar</option></select><button class="iconbtn" type="button" data-act="ynext" aria-label="Volgend jaar">'+ICON.right+'</button></div>')+'</div>';
@@ -1707,7 +1707,7 @@ function viewYear(){
   // Het overgedragen bedrag telt per maand mee, maar niet in de jaartotalen (anders telt het dubbel).
   const cTot=sum(d.inc.map(o=>o[CARRY_ROW]||0)); const tIn=sum(incM)-cTot, tPot=sum(potM), tEx=sum(expM), tNet=tIn+tPot-tEx;
   const tSave=sum(secTot[YEAR_LAYOUT.findIndex(s=>s.id==='spaar')]); const active=incM.filter((v,m)=>v||expM[m]).length;
-  h+='<div class="kpis">'+kpi('Totaal inkomsten',fmt(tIn),'','<span class="small muted">'+active+' maand'+(active===1?'':'en')+' met gegevens</span>')+kpi('Totaal uitgaven',fmt(tEx),'','<span class="small muted">inclusief sparen</span>')+(()=>{let km=curM;if(km<0){km=11;for(let i=11;i>=0;i--){if(incM[i]||expM[i]){km=i;break}}}const v=round2(netM[km]);return kpi('Netto saldo '+MONTHS[km].toLowerCase(),fmt(v),v<0?'neg':'pos','<span class="small muted">inkomsten − uitgaven deze maand'+(potM[km]?' (+ '+fmt(potM[km])+' uit potjes)':'')+'</span>')})()+kpi('Spaarpercentage jaar',pct(tIn?tSave/tIn:0)+' <span class="small muted" title="Netto: gespaard min wat je dit jaar uit je spaarpotjes haalde ('+fmt(tPot)+')">netto '+pct(tIn?(tSave-tPot)/tIn:0)+'</span>','','<span class="small muted">'+fmt(tSave)+' gespaard · netto\u00a0'+fmt(tSave-tPot).replace(/ /g,'\u00a0')+'</span>')+'</div>';
+  h+='<div class="kpis">'+kpi('Totaal inkomsten',fmt(tIn),'','<span class="small muted">'+active+' maand'+(active===1?'':'en')+' met gegevens</span>')+kpi('Totaal uitgaven',fmt(tEx),'','<span class="small muted">inclusief sparen</span>')+(()=>{let km=curM;if(km<0){km=11;for(let i=11;i>=0;i--){if(incM[i]||expM[i]){km=i;break}}}const v=round2(netM[km]);return kpi('Netto saldo '+MONTHS[km].toLowerCase(),fmt(v),v<0?'neg':'pos','<span class="small muted">inkomsten − uitgaven deze maand'+(potM[km]?' (+ '+fmt(potM[km])+' uit potjes)':'')+'</span>')})()+kpi('Spaarpercentage jaar',pct(tIn?tSave/tIn:0)+(tPot?' <span class="small muted" title="Netto: gespaard min wat je dit jaar uit je spaarpotjes haalde ('+fmt(tPot)+')">netto '+pct(tIn?(tSave-tPot)/tIn:0)+'</span>':''),'','<span class="small muted">'+fmt(tSave)+' gespaard'+(tPot?' · netto\u00a0'+fmt(tSave-tPot).replace(/ /g,'\u00a0'):'')+'</span>')+'</div>';
   // grafiek komt onder de tabel per categorie
   const chart='<section class="card"><h2>Inkomsten vs. uitgaven per maand</h2><div class="cap">'+y+', totale uitgaven inclusief sparen</div>'+barChart([incM.map(round2),expM.map(round2)],MSHORT,['--c3','--c2'],curM)+'<div class="legend"><span><i class="sw" style="background:var(--c3)"></i>Inkomsten</span><span><i class="sw" style="background:var(--c2)"></i>Uitgaven</span></div></section>';
   // tabel
@@ -1726,7 +1726,7 @@ function viewYear(){
   });
   t+='<tr class="sec"><td colspan="14">Totaal &amp; saldo</td></tr>';
   t+='<tr class="tot"><td>Totaal uitgaven</td>'+expM.map((v,m)=>cell(v,cc(m))).join('')+cell(tEx,' yt')+'</tr>';
-  t+='<tr class="grand"><td>Netto saldo (inkomsten − uitgaven'+(tPot?' + uit potjes':'')+')</td>'+netM.map((v,m)=>{const r=round2(v);return r?'<td class="'+(r<0?'neg':'pos')+cc(m)+'">'+fmt(r)+'</td>':'<td class="z'+cc(m)+'">–</td>'}).join('')+'<td class="yt '+(tNet<0?'neg':'pos')+'">'+fmt(tNet)+'</td></tr>';
+  t+='<tr class="grand"><td>Netto saldo (inkomsten − uitgaven'+(tPot?' + uit potjes':'')+')</td>'+netM.map((v,m)=>{const r=round2(v);return r?'<td class="'+(r<0?'neg':'pos')+cc(m)+'">'+fmt(r)+'</td>':'<td class="z'+cc(m)+'"></td>'}).join('')+'<td class="yt '+(tNet<0?'neg':'pos')+'">'+fmt(tNet)+'</td></tr>';
   t+='</tbody></table></div>';
   h+='<section class="card" style="padding:0;overflow:hidden"><div style="padding:16px 18px 10px"><h2>Overzicht per categorie</h2><div class="cap" style="margin:0">Tik op een bedrag om de transacties te zien'+(isWide()?'':'. Veeg opzij voor alle maanden')+'</div>'+(R?'<div class="note" role="'+(R.msg?'alert':'note')+'" style="margin:10px 0 0">'+(R.msg||'Namen met een slotje vangen transacties zonder categorie op en blijven daarom staan.')+'</div>':'')+'</div>'+t+'</section>'+chart;
   if(tPot)h+='<div class="note">Geld uit je spaarpotjes is geen inkomen: je had het al gespaard van je loon. Het staat daarom apart onder Totaal en telt alleen mee voor het netto saldo.</div>';
@@ -1846,7 +1846,7 @@ function viewBalance(){
   h+='<div class="grid2"><section class="card"><h2>Bezittingen</h2><div class="cap">Actuele waarde, zelf bij te werken</div><div class="btable">';
   for(const g of groups){h+='<div class="bgroup">'+esc(g)+'</div>'+act.filter(b=>(b.group||'Bezittingen')===g).map(balRow).join('')}
   h+='<div class="btotal"><span>Totaal bezittingen</span><span class="num">'+fmt(bt.activa)+'</span></div></div><div class="actions" style="margin-top:10px"><button class="btn small" type="button" data-act="baladd" data-side="activa" data-group="Vlottende activa">'+ICON.plus+'Vlottend bezit</button><button class="btn small" type="button" data-act="baladd" data-side="activa" data-group="Vaste activa">'+ICON.plus+'Vast bezit</button></div></section>';
-  h+='<section class="card"><h2>Schulden</h2><div class="cap">Openstaand saldo</div><div class="btable">'+sch.map(balRow).join('')+'<div class="btotal"><span>Totaal schulden</span><span class="num">'+fmt(bt.schulden)+'</span></div><div class="btotal" style="color:var(--accent)"><span>Eigen vermogen</span><span class="num">'+fmt(bt.netto)+'</span></div><div class="btotal"><span>Totaal passiva</span><span class="num">'+fmt(bt.schulden+bt.netto)+'</span></div></div><div class="actions" style="margin-top:10px"><button class="btn small" type="button" data-act="baladd" data-side="schuld" data-group="Schulden">'+ICON.plus+'Schuld</button></div></section></div>';
+  h+='<section class="card"><h2>Schulden</h2><div class="cap">Openstaand saldo</div><div class="btable">'+sch.map(balRow).join('')+'<div class="btotal"><span>Totaal schulden</span><span class="num">'+fmt(bt.schulden)+'</span></div><div class="btotal"><span>Eigen vermogen</span><span class="num">'+fmt(bt.netto)+'</span></div><div class="btotal"><span>Totaal passiva</span><span class="num">'+fmt(bt.schulden+bt.netto)+'</span></div></div><div class="actions" style="margin-top:10px"><button class="btn small" type="button" data-act="baladd" data-side="schuld" data-group="Schulden">'+ICON.plus+'Schuld</button></div></section></div>';
   h+='<section class="card"><h2>Evolutie nettovermogen</h2><div class="cap">Eén meting per maand. De app bewaart die automatisch telkens je hier een waarde aanpast.</div>'+lineChart(S.networth.map(n=>({label:MSHORT[+n.month.slice(5,7)-1]+' '+n.month.slice(2,4),v:+n.netto||0})))+
     (S.networth.length?'<div class="minilist" style="margin-top:10px">'+S.networth.slice().reverse().map(n=>'<div><span>'+MONTHS[+n.month.slice(5,7)-1]+' '+n.month.slice(0,4)+'</span><span class="num">'+fmt0(n.activa)+' − '+fmt0(n.schulden)+' = <b>'+fmt0(n.netto)+'</b></span></div>').join('')+'</div>':'')+'</section>';
   h+='<div class="note">Een nieuwe waarde van je woning of belegging is geen inkomen: pas ze hier aan.</div>';
@@ -1854,12 +1854,16 @@ function viewBalance(){
 }
 function balRow(b){
   const conf=ui.confirm===b.id;
-  return '<div class="brow" data-bid="'+esc(b.id)+'"><input aria-label="Naam" value="'+esc(b.name)+'" data-bedit="name"><input aria-label="Bedrag '+esc(b.name)+'" class="val" inputmode="decimal" value="'+esc(amtStr(round2(balValue(b))))+'"'+(b.isAccount?' readonly':'')+' data-bedit="value">'+
+  return '<div class="brow" data-bid="'+esc(b.id)+'"><input aria-label="Naam" value="'+esc(b.name)+'" data-bedit="name"><input aria-label="Bedrag '+esc(b.name)+'" class="val" inputmode="decimal" value="'+esc(fmt(round2(balValue(b))))+'"'+(b.isAccount?' readonly':'')+' data-bedit="value">'+
     (conf?'<button class="btn small danger" type="button" data-act="baldel" data-id="'+esc(b.id)+'" aria-label="Bevestig verwijderen" style="padding:0 6px">Ja</button>':'<button class="btn small ghost" type="button" data-act="askdel" data-id="'+esc(b.id)+'" aria-label="Verwijder '+esc(b.name)+'" style="padding:0 8px">'+ICON.trash+'</button>')+
     (b.isAccount?'<span class="small muted" style="grid-column:1/-1;padding:0 8px">Rekent automatisch: potjes + eindsaldo '+MONTHS[new Date().getMonth()].toLowerCase()+' (zoals Saldo rekening op je dashboard)</span>':'')+
     (b.linkCat?'<span class="small muted" style="grid-column:1/-1;padding:0 8px">Stand '+fmt(b.value)+' op '+fdate(b.linkFrom)+' + elke uitgave '+esc(b.linkCat)+' daarna</span>':'')+
     '</div>';
 }
+
+// v100: een bedrag op de Balans staat er als € 1.234,56, zoals overal; tijdens het typen alleen het getal.
+document.addEventListener('focusin',e=>{const i=e.target;if(!i.matches||!i.matches('.brow .val:not([readonly])'))return;const v=parseAmount(i.value);if(isFinite(v))i.value=amtStr(round2(v))});
+document.addEventListener('focusout',e=>{const i=e.target;if(!i.matches||!i.matches('.brow .val'))return;const v=parseAmount(i.value);if(isFinite(v))i.value=fmt(round2(v))});
 
 /* ---------- Invoerformulier (sheet) ---------- */
 let F=null; // formuliertoestand
@@ -2364,7 +2368,7 @@ document.addEventListener('change',async e=>{
     ui.pendingRender=true; await save('tx',id,patch,true);return}
   if(el.dataset.bedit){const row=el.closest('[data-bid]');const id=row&&row.dataset.bid;const b=S.balance.find(x=>x.id===id);if(!b)return;const k=el.dataset.bedit;
     if(k==='value'){const v=parseAmount(el.value);if(b.isAccount)return;
-      if(!isFinite(v)||v<0){toast('Ongeldig bedrag');el.value=amtStr(round2(balValue(b)));return}
+      if(!isFinite(v)||v<0){toast('Ongeldig bedrag');el.value=fmt(round2(balValue(b)));return}
       // een nieuwe stand voor een gekoppelde post geldt vanaf vandaag
       const patch=Object.assign({value:round2(v),updated:Date.now()},b.linkCat?{linkFrom:todayStr()}:{});
       ui.pendingRender=true; await save('balance',id,patch,true);
