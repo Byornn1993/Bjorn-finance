@@ -112,9 +112,10 @@ a{color:var(--accent-text)} a.btn{color:var(--fg);text-decoration:none} a.btn.pr
 @media (min-width:700px){.kpi .v{font-size:25px}}
 .kpi .v.pos{color:var(--accent)} .kpi .v.neg{color:var(--neg)}
 .kpi.hero{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 14%,var(--card)),var(--card) 70%);border-color:color-mix(in srgb,var(--accent) 50%,transparent);box-shadow:inset 0 2px 0 var(--accent)}.kpi.hero .v{color:var(--accent)}.kpi.hero .v.neg{color:var(--neg)}
+.kpi .label{color:var(--muted)} /* v99: goud alleen nog op de hoofdkaart */
 .kpi.hero .label{color:var(--accent-text)}
-.delta{font-size:12px;font-weight:600;display:inline-flex;gap:4px;align-items:center;padding:2px 8px;border-radius:99px;width:max-content;max-width:100%}
-.delta.up{background:var(--pos-soft);color:var(--pos)} .delta.down{background:var(--neg-soft);color:var(--neg)} .delta.flat{background:var(--surface-2);color:var(--muted)}
+.delta{font-size:12px;font-weight:600;display:inline-flex;gap:4px;align-items:center;width:max-content;max-width:100%} /* v99: gekleurde tekst, geen pil */
+.delta.up{color:var(--pos)} .delta.down{color:var(--neg)} .delta.flat{color:var(--muted)}
 
 .grid2{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 .grid3{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
@@ -220,16 +221,16 @@ table.tx tfoot td{font-weight:600;background:var(--surface-2);padding:10px 8px}
 .amt-in{color:var(--pos)} .amt-out{color:var(--fg)}
 .amtwrap{display:flex;align-items:center;gap:2px} .amtwrap b{font-weight:700}
 .tag{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;padding:2px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent-text);font-weight:600;white-space:nowrap}
-.list{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--card-line);border-radius:var(--r);overflow:hidden}
-.li{display:flex;align-items:center;gap:12px;padding:12px 14px;border:0;border-bottom:1px solid var(--line-2);background:none;text-align:left;width:100%;cursor:pointer}
+.list{display:flex;flex-direction:column} /* v99: geen kader rond de lijst, rijen met een dunne lijn */
+.li{display:flex;align-items:center;gap:12px;padding:12px 4px;border:0;border-bottom:1px solid var(--line-2);background:none;text-align:left;width:100%;cursor:pointer}
 .li:last-child{border-bottom:0}
-.li .ic{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex:none}
+.li .ic{width:10px;height:10px;border-radius:50%;background:currentColor;flex:none;margin:0 2px} /* v99: kleurbolletje van de categorie i.p.v. letterblokje */
 .li .t{flex:1;min-width:0}
 .li .t b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .li .t span{font-size:12.5px;color:var(--muted);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .li .a{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .li .a span{display:block;font-size:12px;color:var(--muted);font-weight:400}
-.daysep{padding:8px 14px;font-size:12px;font-weight:600;color:var(--muted);background:var(--surface-2);border-bottom:1px solid var(--line-2)}
+.daysep{padding:14px 4px 2px;font-size:12.5px;font-weight:600;color:var(--muted)} /* v99: datum als stille tussenkop, geen balk */
 .sumbar{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13.5px;color:var(--muted)}
 .sumbar b{color:var(--fg);font-variant-numeric:tabular-nums}
 
@@ -557,10 +558,9 @@ h2{font-size:17px;font-weight:650;letter-spacing:-.018em}
   .head:has(>.tbtn)>:not(:first-child):not(.tbtn){flex-basis:100%}
   .head:has(>.tbtn)>.actions{display:flex;flex-wrap:wrap;gap:8px}}
 /* 2 · bevestiging: Opslaan wordt een gouden vinkje, de regel licht kort goud op; verwijderen = streep + wegvagen */
-.btn.saved{background:linear-gradient(180deg,#C9A46A,#A88550)!important;color:#101418!important;animation:svPop .45s cubic-bezier(.32,.72,0,1),svRing .7s ease-out}
+.btn.saved{background:var(--accent)!important;color:var(--accent-fg)!important;animation:svPop .45s cubic-bezier(.32,.72,0,1)} /* v99: vlak goud, geen ring */
 .btn.saved svg path{stroke-dasharray:24;stroke-dashoffset:24;animation:svDraw .35s .05s cubic-bezier(.65,0,.35,1) forwards}
 @keyframes svPop{0%{transform:scale(1)}35%{transform:scale(.94)}70%{transform:scale(1.03)}100%{transform:scale(1)}}
-@keyframes svRing{from{box-shadow:0 0 0 0 rgba(176,141,87,.6)}to{box-shadow:0 0 0 14px rgba(176,141,87,0)}}
 @keyframes svDraw{to{stroke-dashoffset:0}}
 .flash{animation:rowFlash 1.6s ease-out}
 @keyframes rowFlash{0%,25%{background-color:color-mix(in srgb,var(--accent) 22%,transparent);box-shadow:inset 3px 0 0 var(--accent)}100%{background-color:transparent;box-shadow:inset 3px 0 0 transparent}}
@@ -1351,10 +1351,9 @@ function viewDash(){
   if(E)h+=layoutHelp();
   // M1: bovenaan één kaart met het belangrijkste van de maand (op de iPhone zonder centen, zodat het past)
   const fa=isWide()?fmt:fmt0;
-  const ratio=st.beschikbaar>0?Math.min(st.uitgaven/st.beschikbaar,1):0;
   h+='<section class="card msum"><span class="label">'+MONTHS[ui.m-1]+' in één oogopslag</span><div class="msum3"><div><span>Binnen</span><b>'+fa(st.inkomen)+'</b></div><div><span>Uit</span><b>'+fa(st.uitgaven)+'</b></div><div><span>Over</span><b class="'+(st.eindsaldo<0?'neg':'over')+'">'+fa(st.eindsaldo)+'</b></div></div>'+
     '<div class="small muted brnet" style="margin:4px 0 8px">Uitgaven bruto <b class="num">'+fmt(st.bruto)+'</b> · terugbetaald <b class="num">'+fmt(st.terug)+'</b> · netto <b class="num">'+fmt(st.uitgaven)+'</b></div>'+
-    '<div class="track"><div class="fill" style="width:'+(ratio*100).toFixed(1)+'%;background:var(--accent)"></div></div><span class="small muted">'+(st.beschikbaar>0?Math.round(st.uitgaven/st.beschikbaar*100)+'% van wat binnenkwam is uitgegeven of gespaard':'Nog geen inkomen deze maand')+(st.sparen?' · waarvan '+fmt(st.sparen)+' gespaard':'')+(st.carry?' · incl. '+fmt(st.carry)+' over van vorige maand':'')+(st.uitPotjes?' · '+fmt(st.uitPotjes)+' uit spaarpotjes (geen inkomen)':'')+'</span></section>';
+    '<span class="small muted">'+(st.beschikbaar>0?Math.round(st.uitgaven/st.beschikbaar*100)+'% van wat binnenkwam is uitgegeven of gespaard':'Nog geen inkomen deze maand')+(st.sparen?' · waarvan '+fmt(st.sparen)+' gespaard':'')+(st.carry?' · incl. '+fmt(st.carry)+' over van vorige maand':'')+(st.uitPotjes?' · '+fmt(st.uitPotjes)+' uit spaarpotjes (geen inkomen)':'')+'</span></section>';
   h+=dashNotes();
   const K={
     // Alleen in dit vakje: geld dat je uit een potje terug naar je rekening haalde, is geen inkomen en telt niet mee.
@@ -1793,8 +1792,7 @@ function viewTx(){
       if(ui.sort.k==='date'&&t.date!==last){last=t.date;h+='<div class="daysep">'+fdate(t.date)+'</div>'}
       const g=t.type==='overboeking'?null:groupOf(t.category);
       const col=t.type==='overboeking'?'--c4':g.color;
-      const init=t.type==='overboeking'?'↔':esc((t.category||'?').slice(0,2).toUpperCase());
-      h+='<button class="li" type="button" data-act="edit" data-id="'+esc(t.id)+'"><span class="ic" style="background:var(--surface-2);color:var('+col+')">'+init+'</span><span class="t"><b>'+esc(t.description||t.category||'Overboeking')+'</b><span>'+(t.type==='overboeking'?esc(potName(t.potOut)+' → '+potName(t.potIn)):t.type===TERUG?'Terugbetaling · '+esc(t.category):esc(t.category))+(t.potOut&&t.type==='uitgave'?' · uit '+esc(potName(t.potOut)):'')+(t.potIn&&t.type==='uitgave'?' · naar '+esc(potName(t.potIn)):'')+(t.receipt?' · bonnetje':'')+'</span></span><span class="a '+(isPlus(t)?'amt-in':'')+'">'+(isPlus(t)?'+':t.type==='uitgave'?'−':'')+fmt(t.amount)+(ui.sort.k!=='date'?'<span>'+fdate(t.date)+'</span>':'')+'</span></button>';
+            h+='<button class="li" type="button" data-act="edit" data-id="'+esc(t.id)+'"><span class="ic" style="color:var('+col+')" aria-hidden="true"></span><span class="t"><b>'+esc(t.description||t.category||'Overboeking')+'</b><span>'+(t.type==='overboeking'?esc(potName(t.potOut)+' → '+potName(t.potIn)):t.type===TERUG?'Terugbetaling · '+esc(t.category):esc(t.category))+(t.potOut&&t.type==='uitgave'?' · uit '+esc(potName(t.potOut)):'')+(t.potIn&&t.type==='uitgave'?' · naar '+esc(potName(t.potIn)):'')+(t.receipt?' · bonnetje':'')+'</span></span><span class="a '+(isPlus(t)?'amt-in':'')+'">'+(isPlus(t)?'+':t.type==='uitgave'?'−':'')+fmt(t.amount)+(ui.sort.k!=='date'?'<span>'+fdate(t.date)+'</span>':'')+'</span></button>';
     }
     h+='</div>';
   }
@@ -1951,7 +1949,7 @@ function viewSales(){
   h+='<div class="toolbar"><div class="search">'+ICON.search+'<label for="sq" style="position:absolute;left:-9999px">Zoeken</label><input id="sq" type="search" placeholder="Zoek op artikel, winkel of platform" value="'+esc(f.q)+'" data-act="sq"></div></div>';
   h+='<div class="chips" role="group" aria-label="Status">'+[['all','Alles'],['voorraad','In voorraad'],['tekoop','Te koop'],['verkocht','Verkocht']].map(([k,n])=>'<button type="button" class="chip" data-act="sfst" data-v="'+k+'" aria-pressed="'+(f.status===k)+'">'+n+'</button>').join('')+'</div>';
   h+='<div class="list">'+(L.length?L.map(s=>{const sold=s.status==='verkocht',p=saleProfit(s);
-    return '<button class="li" type="button" data-act="sale-edit" data-id="'+esc(s.id)+'"><span class="ic" style="background:var(--surface-2);color:var(--accent)">'+esc((s.name||'?').slice(0,2).toUpperCase())+'</span><span class="t"><b>'+esc(s.name||'Artikel')+'</b><span>'+(sold?(saleQty(s)>1?saleQty(s)+' stuks · ':'')+esc(s.platform||'')+' · '+fdate(s.sellDate):saleQty(s)+(saleQty(s)===1?' stuk':' stuks')+' · '+stockLabel(s)+(s.shop?' · '+esc(s.shop):''))+'</span></span>'+
+    return '<button class="li" type="button" data-act="sale-edit" data-id="'+esc(s.id)+'"><span class="t"><b>'+esc(s.name||'Artikel')+'</b><span>'+(sold?(saleQty(s)>1?saleQty(s)+' stuks · ':'')+esc(s.platform||'')+' · '+fdate(s.sellDate):saleQty(s)+(saleQty(s)===1?' stuk':' stuks')+' · '+stockLabel(s)+(s.shop?' · '+esc(s.shop):''))+'</span></span>'+
       '<span class="a '+(sold?(p<0?'':'amt-in'):'')+'">'+(sold?(p<0?'':'+')+fmt(p)+'<span>verkocht '+fmt(s.sellPrice)+'</span>':fmt((+s.buyPrice||0)*saleQty(s))+'<span>'+fmt(s.buyPrice)+' per stuk</span>')+'</span></button>'}).join(''):'<div class="empty">'+(all.length?'Geen artikels gevonden met deze filters.':'Nog geen artikels. Voeg je eerste artikel toe met Nieuw artikel of de gouden plusknop.')+'</div>')+'</div>';
   // verpakking
   const PB=packBuys(), unit=packUnit(), left=packLeft();
