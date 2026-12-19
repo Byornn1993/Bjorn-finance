@@ -110,7 +110,7 @@ a{color:var(--accent-text)} a.btn{color:var(--fg);text-decoration:none} a.btn.pr
 .kpi{background:var(--card);border:1px solid var(--card-line);border-radius:var(--r);padding:16px 18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:4px;min-width:0}
 .kpi .v{font-family:var(--font-display);font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.025em;overflow-wrap:anywhere;color:var(--fg)}
 @media (min-width:700px){.kpi .v{font-size:25px}}
-.kpi .v.pos{color:var(--accent)} .kpi .v.neg{color:var(--neg)}
+.kpi .v.pos{color:var(--fg)} .kpi .v.neg{color:var(--neg)}
 .kpi.hero{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 14%,var(--card)),var(--card) 70%);border-color:color-mix(in srgb,var(--accent) 50%,transparent);box-shadow:inset 0 2px 0 var(--accent)}.kpi.hero .v{color:var(--accent)}.kpi.hero .v.neg{color:var(--neg)}
 .kpi .label{color:var(--muted)} /* v99: goud alleen nog op de hoofdkaart */
 .kpi.hero .label{color:var(--accent-text)}
@@ -159,7 +159,8 @@ details.more{border-top:1px solid var(--line-2);padding-top:8px}
 svg.chart{width:100%;height:auto;display:block;overflow:visible}
 /* Breed scherm: grafieken niet eindeloos hoog laten meegroeien met de breedte */
 @media (min-width:1400px){svg.chart{max-height:340px}}
-.chart text{fill:var(--muted);font-size:11px;font-family:var(--font-body)}
+.chart text{fill:var(--muted);font-size:calc(11px * var(--k,1));font-family:var(--font-body)} /* v101: --k houdt de labels op 11px, hoe breed de grafiek ook is */
+.chart text.vlab{fill:var(--fg);font-weight:700;font-size:calc(12px * var(--k,1))}
 .chart .grid{stroke:var(--line-2);stroke-width:1}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted);margin-top:8px}
 .sw{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none}
@@ -177,7 +178,7 @@ svg.chart{width:100%;height:auto;display:block;overflow:visible}
 .fill{height:100%;border-radius:99px}
 
 /* v62: informatieve rij in het jaaroverzicht */
-table.yr tr.info td{color:var(--muted);font-style:italic}
+table.yr tr.info td{color:var(--muted)}
 table.yr tr.info td:first-child{font-style:normal}
 /* Pots: indeling (v58) */
 .pstack{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
@@ -301,7 +302,7 @@ table.yr tr.gap td{height:10px;padding:0;border-bottom:0;font-size:0;line-height
 table.yr thead th{z-index:3;background:linear-gradient(var(--surface-2),var(--surface-2)),var(--card-solid)}
 table.yr thead th.cur{background:linear-gradient(color-mix(in srgb,var(--accent) 14%,transparent),color-mix(in srgb,var(--accent) 14%,transparent)),linear-gradient(var(--surface-2),var(--surface-2)),var(--card-solid)}
 table.yr thead th:first-child{z-index:4}
-.delta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-block}
+.delta{white-space:normal;display:inline-block} /* v101: niet meer afknippen met … */
 table.yr .cur{background:color-mix(in srgb,var(--accent) 14%,transparent)}
 /* Jaaroverzicht: de rij onder de muis (laptop) of de aangetikte rij (gsm, tik op de naam) licht goud op, zoals de huidige maand; het kruispunt met die maand sterker */
 @media (hover:hover){
@@ -315,7 +316,7 @@ table.yr:not(.pt):not(.ren) tbody tr:not(.sec):not(.gap).hl td:first-child{backg
 table.yr th.cur{color:var(--accent-text);font-weight:800;box-shadow:inset 0 -3px 0 var(--accent)}
 table.yr th button{all:unset;cursor:pointer;padding:2px 4px;border-radius:6px} table.yr th button:hover{background:var(--surface-2)}
 .laylist .layrow{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--line)}
-.laylist .layrow .nm{flex:1;min-width:0;overflow-wrap:anywhere} .laylist .layrow.gap .nm{color:var(--muted);font-style:italic}
+.laylist .layrow .nm{flex:1;min-width:0;overflow-wrap:anywhere} .laylist .layrow.gap .nm{color:var(--muted)}
 .laylist .layrow .sel{max-width:110px;padding-top:4px;padding-bottom:4px}
 table.yr .neg{color:var(--neg)} table.yr .pos{color:var(--pos)}
 table.yr td.yt{font-weight:700;border-left:1px solid var(--line-2)}
@@ -1230,10 +1231,15 @@ const ICON={
 };
 
 /* ---------- Grafieken ---------- */
+/* v101: labels in een grafiek blijven 11px. De SVG schaalt mee met zijn kaart, dus zonder correctie werden ze op de laptop
+   te groot en op de gsm onleesbaar klein. --k = breedte van de tekening / breedte op het scherm. */
+const chartTicks=()=>window.innerWidth<700?4:8;
+function fitCharts(root){(root||document).querySelectorAll('svg.chart').forEach(svg=>{const vb=svg.viewBox.baseVal,r=svg.getBoundingClientRect();if(!vb||vb.width<300||!r.width||!r.height)return;svg.style.setProperty('--k',Math.max(vb.width/r.width,vb.height/r.height).toFixed(3))})}
+window.addEventListener('resize',()=>fitCharts());
 function niceMax(v){if(v<=0)return 100;const p=Math.pow(10,Math.floor(Math.log10(v)));const n=v/p;const s=n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10;return s*p}
 const kfmt=v=>v>=1000?'€ '+(v/1000).toLocaleString('nl-BE',{maximumFractionDigits:1})+'k':'€ '+Math.round(v);
 function barChart(series,labels,colors,highlight){
-  const W=640,H=230,L=46,R=8,T=12,B=26; const n=labels.length;
+  const W=chartTicks()<8?420:640,H=230,L=46,R=8,T=12,B=26; const n=labels.length;
   const max=niceMax(Math.max(1,...series.flat()));
   const sx=(W-L-R)/n, bw=Math.min(14,(sx-8)/series.length);
   let g='';
@@ -1256,17 +1262,17 @@ function donut(parts,total,center){
 }
 function lineChart(points){
   if(!points.length)return '<div class="empty small">Nog geen metingen. Elke keer dat je de balans aanpast, bewaart de app de stand van die maand.</div>';
-  const W=640,H=200,L=56,R=16,T=14,B=26;
+  const W=chartTicks()<8?420:640,H=200,L=56,R=16,T=14,B=26;
   const vals=points.map(p=>p.v); let lo=Math.min(...vals),hi=Math.max(...vals); if(hi===lo){lo=lo*0.9;hi=hi*1.1||100}
   const pad=(hi-lo)*0.15; lo-=pad; hi+=pad;
   const sx=i=>points.length===1?(L+W-R)/2:L+(W-L-R)*i/(points.length-1);
   const sy=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
   let g='';
   for(let i=0;i<=3;i++){const v=lo+(hi-lo)*i/3;const y=sy(v);g+='<line class="grid" x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'"/><text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end">'+kfmt(v)+'</text>'}
-  const pts=points.map((p,i)=>sx(i).toFixed(1)+','+sy(p.v).toFixed(1)).join(' ');
+  const pts=points.map((p,i)=>sx(i).toFixed(1)+','+sy(p.v).toFixed(1)).join(' '), lstep=Math.ceil(points.length/chartTicks());
   if(points.length>1){g+='<polygon points="'+sx(0)+','+(H-B)+' '+pts+' '+sx(points.length-1)+','+(H-B)+'" style="fill:var(--accent);opacity:.12"/><polyline points="'+pts+'" style="fill:none;stroke:var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>'}
-  points.forEach((p,i)=>{const last=i===points.length-1;g+='<circle cx="'+sx(i)+'" cy="'+sy(p.v)+'" r="'+(last?5:3)+'" style="fill:var(--accent);stroke:var(--surface)" stroke-width="2"><title>'+esc(p.label)+': '+fmt(p.v)+'</title></circle><text x="'+sx(i)+'" y="'+(H-8)+'" text-anchor="middle">'+esc(p.label)+'</text>';
-    if(last)g+='<text x="'+sx(i)+'" y="'+(sy(p.v)-12)+'" text-anchor="middle" style="fill:var(--fg);font-weight:700;font-size:12px">'+fmt0(p.v)+'</text>'});
+  points.forEach((p,i)=>{const last=i===points.length-1;g+='<circle cx="'+sx(i)+'" cy="'+sy(p.v)+'" r="'+(last?5:3)+'" style="fill:var(--accent);stroke:var(--surface)" stroke-width="2"><title>'+esc(p.label)+': '+fmt(p.v)+'</title></circle>'+((i%lstep===0&&points.length-1-i>=lstep/2)||last?'<text x="'+sx(i)+'" y="'+(H-8)+'" text-anchor="middle">'+esc(p.label)+'</text>':'');
+    if(last)g+='<text class="vlab" x="'+sx(i)+'" y="'+(sy(p.v)-12)+'" text-anchor="'+(points.length>1?'end':'middle')+'">'+fmt0(p.v)+'</text>'});
   return '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Ontwikkeling nettovermogen">'+g+'</svg>';
 }
 
@@ -1294,6 +1300,7 @@ function render(){
   // v71: na het laden schuift de inhoud zacht in; een net bewaarde transactie licht kort goud op
   if(ui.skel){ui.skel=false;main.classList.add('just-loaded');setTimeout(()=>main.classList.remove('just-loaded'),700)}
   if(ui.flashId)main.querySelectorAll('[data-id="'+CSS.escape(ui.flashId)+'"]').forEach(e=>{const r=e.closest('tr')||e;r.classList.add('flash')});
+  fitCharts(main);
 }
 
 function monthNav(){
@@ -1357,7 +1364,7 @@ function viewDash(){
   h+=dashNotes();
   const K={
     // Alleen in dit vakje: geld dat je uit een potje terug naar je rekening haalde, is geen inkomen en telt niet mee.
-    cashflow:kpi('Vrije cashflow',fmt(netCash(st)),netCash(st)<0?'neg':'',(hasPrev?deltaChip(netCash(st),netCash(pst),true):'')+(st.opname?'<span class="small muted">zonder '+fmt(st.opname)+' uit je potjes</span>':''),true),
+    cashflow:kpi('Vrije cashflow',fmt(netCash(st)),netCash(st)<0?'neg':'',(hasPrev?deltaChip(netCash(st),netCash(pst),true):'')+(st.opname?'<span class="small muted">zonder '+fmt(st.opname)+' uit je potjes</span>':'')), // v101: goud alleen nog op "Over" in de maandkaart
     leven:kpi('Levenskosten',fmt(st.levenskosten),'',(hasPrev?deltaChip(st.levenskosten,pst.levenskosten,false):'')+'<span class="small muted">'+pct(st.levPct)+' van je inkomen</span>'),
     // Alleen in dit vakje: wat je deze maand uit een potje terug naar je rekening haalde, telt als minder gespaard.
     gespaard:kpi('Gespaard & belegd',fmt(netSave(st)),netSave(st)<0?'neg':'pos',(hasPrev?deltaChip(netSave(st),netSave(pst),true):'')+(st.opname?'<span class="small muted">'+fmt(st.sparen)+' gespaard − '+fmt(st.opname)+' terug naar je rekening</span>':'')+'<span class="small muted">'+pct((st.inkomen-st.carry-st.opname)?netSave(st)/(st.inkomen-st.carry-st.opname):0)+' van je inkomen</span>'),
@@ -1498,7 +1505,7 @@ async function savePlan(p){
   S.prognose=S.prognose.some(d=>d.id==='plan')?S.prognose.map(d=>d.id==='plan'?Object.assign({id:'plan'},data):d):S.prognose.concat([Object.assign({id:'plan'},data)]);
   return save('prognose','plan',data)}
 const PCOLORS={safety:'--c3',onderhoud:'--c5',fun:'--c1'};
-const zf=v=>Math.abs(v)<0.005?'<span class="z">–</span>':fmt(v);
+const zf=v=>Math.abs(v)<0.005?'':fmt(v); // v101: lege maand = leeg vakje, zoals in het Jaaroverzicht (v100)
 function progKpis(fc){const last=fc.rows[fc.rows.length-1];
   return '<div class="kpis">'+fc.order.map(id=>{const f=fc.full[id];return kpi(esc(potName(id))+' vol',f?mlabel(f):'Buiten prognose',f?'':'neg','<span class="small muted">doel '+fmt0(fc.goal(id))+'</span>')}).join('')+
     kpi('Extra na alle doelen',fmt0(fc.cum),'','<span class="small" style="opacity:.85">eind prognose'+(last?', '+mlabel(last.month):'')+'</span>',true)+'</div>'}
@@ -1512,7 +1519,7 @@ function planFromDom(){const p=getPlan(); if(!p)return null; const months=p.mont
 }
 function liveProg(){const d=planFromDom(); if(!d)return; const fc=forecast(d.plan);
   const k=document.getElementById('pKpis'); if(k)k.innerHTML=progKpis(fc);
-  const c=document.getElementById('pChart'); if(c)c.innerHTML=progChart(fc);
+  const c=document.getElementById('pChart'); if(c){c.innerHTML=progChart(fc);fitCharts(c)}
   document.querySelectorAll('#main td.ps').forEach((td,j)=>{const id=fc.order[j];if(id)td.innerHTML=fmt(+fc.start[id]||0)});
   fc.rows.forEach((r,i)=>{const tr=document.querySelector('#main tr[data-pr="'+i+'"]');if(!tr)return;const a=rowCalc(fc,r);tr.querySelectorAll('td.pc').forEach((td,j)=>{if(td.innerHTML!==a[j])td.innerHTML=a[j]})});
 }
@@ -1522,7 +1529,7 @@ async function commitProg(){clearTimeout(progT); const d=planFromDom(); if(!d)re
   ui.pendingRender=true; await savePlan(d.plan);
 }
 function lineMulti(series,labels){
-  const W=680,H=240,L=52,R=14,T=14,B=26,n=labels.length; if(!n)return '';
+  const W=chartTicks()<8?420:680,H=240,L=52,R=14,T=14,B=26,n=labels.length; // v101: op de gsm smaller getekend, dus hoger op het scherm if(!n)return '';
   const max=niceMax(Math.max(1,...series.flatMap(s=>s.vals.concat([s.goal||0]))));
   const sx=i=>n===1?(L+W-R)/2:L+(W-L-R)*i/(n-1), sy=v=>T+(H-T-B)*(1-v/max);
   let g='';
@@ -1533,7 +1540,7 @@ function lineMulti(series,labels){
     g+='<polyline points="'+pts+'" style="fill:none;stroke:var('+s.color+')" stroke-width="2.5" stroke-linejoin="round"><title>'+esc(s.name)+'</title></polyline>';
     const li=s.vals.length-1; g+='<circle cx="'+sx(li)+'" cy="'+sy(s.vals[li])+'" r="4" style="fill:var('+s.color+');stroke:var(--surface)" stroke-width="2"><title>'+esc(s.name)+': '+fmt(s.vals[li])+'</title></circle>';
   }
-  const step=Math.ceil(n/8); labels.forEach((l,i)=>{if(i%step===0||i===n-1)g+='<text x="'+sx(i)+'" y="'+(H-8)+'" text-anchor="middle">'+esc(l)+'</text>'});
+  const step=Math.ceil(n/chartTicks()); labels.forEach((l,i)=>{if((i%step===0&&n-1-i>=step/2)||i===n-1)g+='<text x="'+sx(i)+'" y="'+(H-8)+'" text-anchor="middle">'+esc(l)+'</text>'});
   return '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Prognose saldo per potje">'+g+'</svg>';
 }
 // v58: losse blokken, zodat je ze op het scherm Spaarpotjes kunt verplaatsen of verbergen
@@ -1552,13 +1559,12 @@ function prognoseParts(){
     '<div class="row3">'+fc.order.map(id=>'<label class="field">'+esc(potName(id))+'<input id="ps-'+esc(id)+'" inputmode="decimal" value="'+esc(amtStr(+fc.start[id]||0))+'" data-pstart="'+esc(id)+'"></label>').join('')+'</div></section>'+
     '<section class="card"><h2>Spaarbedrag snel aanpassen</h2><div class="cap">Zet hetzelfde geplande bedrag voor een maand en alle maanden erna.</div><form class="bulk" data-form="pbulk"><label class="field">Vanaf maand<select id="pbFrom" name="from">'+rows.map((r,i)=>'<option value="'+i+'"'+(r.month===curK?' selected':'')+'>'+mlabel(r.month)+'</option>').join('')+'</select></label><label class="field">Gepland per maand<input id="pbAmt" name="amt" inputmode="decimal" placeholder="1500"></label><button class="btn primary" type="submit">Toepassen</button></form></section></div>';
   const cc=k=>k===curK?' class="cur"':'';
-  const z=v=>Math.abs(v)<0.005?'<span class="z">–</span>':fmt(v);
   let t='<div class="tablebox"><table class="yr pt" style="min-width:1300px"><thead><tr><th scope="col">Maand</th><th scope="col">Gepland</th><th scope="col">Extra storting</th><th scope="col">Totaal</th><th scope="col">Echt in/uit potjes</th>'+fc.order.map(id=>'<th scope="col">→ '+esc(potName(id).replace(/ ?\(.*\)/,''))+'</th>').join('')+'<th scope="col">Overtollig</th>'+fc.order.map(id=>'<th scope="col">Saldo '+esc(potName(id).replace(/ ?\(.*\)/,''))+'</th>').join('')+'<th scope="col">Cumulatief overtollig</th></tr></thead><tbody>';
   t+='<tr class="tot"><td>'+esc(plan.startLabel)+'</td><td></td><td></td><td></td><td></td>'+fc.order.map(()=>'<td></td>').join('')+'<td></td>'+fc.order.map(id=>'<td class="ps">'+fmt(+fc.start[id]||0)+'</td>').join('')+'<td>'+fmt(0)+'</td></tr>';
   rows.forEach((r,i)=>{
     t+='<tr data-pr="'+i+'"'+cc(r.month)+'><td>'+mlabel(r.month)+'</td>'+
       '<td><input class="pin" aria-label="Gepland '+mlabel(r.month)+'" inputmode="decimal" value="'+esc(amtStr(r.planned))+'" data-pedit="planned" data-i="'+i+'"></td>'+
-      '<td><input class="pin" aria-label="Extra storting '+mlabel(r.month)+'" inputmode="decimal" value="'+esc(r.extra?amtStr(r.extra):'')+'" placeholder="0" data-pedit="extra" data-i="'+i+'"></td>'+
+      '<td><input class="pin" aria-label="Extra storting '+mlabel(r.month)+'" inputmode="decimal" value="'+esc(r.extra?amtStr(r.extra):'')+'" data-pedit="extra" data-i="'+i+'"></td>'+
       rowCalc(fc,r).map(x=>'<td class="pc">'+x+'</td>').join('')+'</tr>';
   });
   t+='</tbody></table></div>';
@@ -1621,7 +1627,7 @@ function viewLayout(){
     h+='<section class="card"><h2>'+esc(g.name)+'</h2><div class="laylist">';
     list.forEach((c,i)=>{
       const fixed=FIXED_CATS.includes(c);
-      h+='<div class="layrow'+(c?'':' gap')+'"><span class="nm">'+(c?esc(c===SAVE_CAT?'Sparen / beleggen (overig)':c)+(fixed?' <span class="small muted">(vast)</span>':''):'— lege rij —')+'</span>'+
+      h+='<div class="layrow'+(c?'':' gap')+'"><span class="nm">'+(c?esc(c===SAVE_CAT?'Sparen / beleggen (overig)':c)+(fixed?' <span class="small muted">(vast)</span>':''):'Lege rij')+'</span>'+
         btn('lay-up',g.id,i,'↑','Hoger',!i)+btn('lay-down',g.id,i,'↓','Lager',i===list.length-1)+
         (c&&others.length?'<select class="sel" data-act="lay-move" data-g="'+g.id+'" data-i="'+i+'" aria-label="Verplaats naar groep"><option value="">Naar…</option>'+others.map(o=>'<option value="'+o.id+'">'+esc(o.name)+'</option>').join('')+'</select>':'')+
         (c&&!fixed?btn('lay-ren',g.id,i,'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>','Hernoemen'):'')+(!fixed?btn('lay-del',g.id,i,'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>','Verwijderen'):'')+'</div>';
@@ -1778,7 +1784,7 @@ function viewTx(){
       h+='<tr data-id="'+esc(t.id)+'"><td><input type="date" aria-label="Datum" value="'+esc(t.date)+'" data-edit="date"></td>'+
         '<td><select aria-label="Type" data-edit="type">'+Object.entries(TYPES).map(([k,n])=>'<option value="'+k+'"'+(t.type===k?' selected':'')+'>'+n+'</option>').join('')+'</select></td>'+
         '<td>'+(t.type==='overboeking'?'<span class="small muted" style="padding:0 6px">'+esc(potName(t.potOut))+' → '+esc(potName(t.potIn))+'</span>':'<select aria-label="Categorie" data-edit="category">'+catOptions(t.type,t.category)+'</select>')+'</td>'+
-        '<td><input aria-label="Omschrijving" value="'+esc(t.description)+'" data-edit="description" placeholder="—"></td>'+
+        '<td><input aria-label="Omschrijving" value="'+esc(t.description)+'" data-edit="description"></td>'+
         '<td class="amt"><div class="amtwrap"><input aria-label="Bedrag" inputmode="decimal" class="'+(isPlus(t)?'amt-in':'amt-out')+'" value="'+esc(txAmt(t))+'" data-edit="amount"></div></td>'+
         '<td>'+potCell(t)+'</td>'+
         '<td style="white-space:nowrap;text-align:right">'+(conf?'<button class="btn small danger" type="button" data-act="del" data-id="'+esc(t.id)+'">Verwijderen</button> <button class="btn small ghost" type="button" data-act="nodel">Annuleer</button>':
@@ -1802,7 +1808,7 @@ function potCell(t){
   if(t.type==='overboeking')return '<span class="tag">'+esc(potName(t.potOut))+' → '+esc(potName(t.potIn))+'</span>';
   if(t.potIn)return '<span class="tag">naar '+esc(potName(t.potIn))+'</span>';
   if(t.potOut)return '<span class="tag">uit '+esc(potName(t.potOut))+'</span>';
-  return '<span class="small muted" style="padding:0 6px">—</span>';
+  return '';
 }
 
 function viewPots(){
@@ -1944,7 +1950,7 @@ function viewSales(){
     '<span class="small muted">'+soldN+(soldN===1?' stuk':' stuks')+' verkocht in '+sold.length+(sold.length===1?' verkoop':' verkopen')+(omzet?' · marge '+pct(winst/omzet):'')+'</span></section>';
   const plat=SALE_PLATFORMS.map(p=>{const L=sold.filter(s=>(s.platform||'Andere')===p);return {p,n:L.reduce((a,s)=>a+saleQty(s),0),o:L.reduce((a,s)=>a+(+s.sellPrice||0),0),w:L.reduce((a,s)=>a+saleProfit(s),0)}}).filter(x=>x.n);
   h+='<div class="sgrid">'+kpi('Voorraad',fmt(stock.reduce((a,s)=>a+(+s.buyPrice||0)*saleQty(s),0)),'','<span class="small muted">'+stockN+(stockN===1?' stuk':' stuks')+' nog niet verkocht</span>')+
-    kpi('Gemiddelde winst',sold.length?fmt(winst/sold.length):'–','','<span class="small muted">per verkoop</span>')+
+    kpi('Gemiddelde winst',sold.length?fmt(winst/sold.length):'<span class="muted">Nog geen verkopen</span>','',sold.length?'<span class="small muted">per verkoop</span>':'')+
     '<div class="kpi"><span class="label">Per platform</span>'+(plat.length?'<div class="plist">'+plat.map(x=>'<div><span>'+esc(x.p)+' ('+x.n+')</span><b class="num">'+fmt(x.o)+' · <span class="'+(x.w<0?'amt-out':'amt-in')+'">'+fmt(x.w)+'</span></b></div>').join('')+'</div>':'<span class="small muted">Nog geen verkopen in deze periode</span>')+'</div></div>';
   // lijst: voorraad altijd, verkopen uit de gekozen periode
   const q=f.q.trim().toLowerCase();
@@ -1954,7 +1960,7 @@ function viewSales(){
   h+='<div class="chips" role="group" aria-label="Status">'+[['all','Alles'],['voorraad','In voorraad'],['tekoop','Te koop'],['verkocht','Verkocht']].map(([k,n])=>'<button type="button" class="chip" data-act="sfst" data-v="'+k+'" aria-pressed="'+(f.status===k)+'">'+n+'</button>').join('')+'</div>';
   h+='<div class="list">'+(L.length?L.map(s=>{const sold=s.status==='verkocht',p=saleProfit(s);
     return '<button class="li" type="button" data-act="sale-edit" data-id="'+esc(s.id)+'"><span class="t"><b>'+esc(s.name||'Artikel')+'</b><span>'+(sold?(saleQty(s)>1?saleQty(s)+' stuks · ':'')+esc(s.platform||'')+' · '+fdate(s.sellDate):saleQty(s)+(saleQty(s)===1?' stuk':' stuks')+' · '+stockLabel(s)+(s.shop?' · '+esc(s.shop):''))+'</span></span>'+
-      '<span class="a '+(sold?(p<0?'':'amt-in'):'')+'">'+(sold?(p<0?'':'+')+fmt(p)+'<span>verkocht '+fmt(s.sellPrice)+'</span>':fmt((+s.buyPrice||0)*saleQty(s))+'<span>'+fmt(s.buyPrice)+' per stuk</span>')+'</span></button>'}).join(''):'<div class="empty">'+(all.length?'Geen artikels gevonden met deze filters.':'Nog geen artikels. Voeg je eerste artikel toe met Nieuw artikel of de gouden plusknop.')+'</div>')+'</div>';
+      '<span class="a '+(sold?(p<0?'':'amt-in'):'')+'">'+(sold?(p<0?'':'+')+fmt(p)+'<span>verkocht '+fmt(s.sellPrice)+'</span>':fmt((+s.buyPrice||0)*saleQty(s))+'<span>'+fmt(s.buyPrice)+' per stuk</span>')+'</span></button>'}).join(''):'<div class="empty">'+(all.length?'Geen artikels gevonden met deze filters.':'Nog geen artikels. Voeg je eerste artikel toe met '+(isWide()?'de knop Nieuw artikel':'de gouden plusknop')+'.')+'</div>')+'</div>';
   // verpakking
   const PB=packBuys(), unit=packUnit(), left=packLeft();
   h+='<section class="card"><div class="head" style="margin-bottom:10px"><div><h2>Verpakking</h2><div class="cap" style="margin:0">'+(PB.length?'Nog '+left+' stuks · '+fmt(unit)+' per stuk':'Voer een aankoop in, dan rekent de app de prijs per stuk uit')+'</div></div><button class="btn small" type="button" data-act="pack-new">'+ICON.plus+'Aankoop verpakking</button></div>'+
