@@ -584,7 +584,6 @@ h2{font-size:17px;font-weight:650;letter-spacing:-.018em}
 /* 5 · opstartscherm */
 #splash{position:fixed;inset:0;z-index:200;background:#101418;pointer-events:none;transition:opacity .4s ease;will-change:opacity}
 #splash.out{opacity:0}
-#splash.kort, #splash.kort *, #splash.kort *::before, #splash.kort *::after { animation-duration: 0s !important; animation-delay: 0s !important; } #splash.kort .sp-bar { display: none; } /* 5/12: korte versie = meteen het eindbeeld, zonder beweging en zonder laadbalkje */
 /* 3/12 (Bjorn: "opstartscherm hapert op de laptop"): zolang het opstartscherm alles bedekt, wordt de app eronder niet getekend (die tekende elk beeldje opnieuw en deed logo en tekst haperen). Bij het wegvagen (.out) is hij er gewoon. */
 body:has(> #splash:not(.out)) > :not(#splash) { visibility: hidden; }
 /* v77: logo en gloed apart. De gloed is een eigen laag die alleen doorzichtigheid/schaal animeert (loopt op de grafische kaart);
@@ -596,7 +595,6 @@ body:has(> #splash:not(.out)) > :not(#splash) { visibility: hidden; }
   box-shadow:0 0 0 1px rgba(220,201,166,.22),0 20px 50px rgba(0,0,0,.5);animation:spIn .6s .05s cubic-bezier(.32,.72,0,1) both;will-change:opacity,transform}
 #splash .sp-txt{position:absolute;left:0;right:0;top:calc(50% + 64px);display:flex;flex-direction:column;align-items:center;gap:6px}
 #splash .sp-word{font:700 34px -apple-system,BlinkMacSystemFont,'SF Pro Display',system-ui,sans-serif;letter-spacing:-.035em;color:#FBF6EE;opacity:0;animation:spUp .7s 1s cubic-bezier(.32,.72,0,1) both}
-#splash .sp-tag{font:500 13px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:#CBB994;letter-spacing:.02em;opacity:0;animation:spUp .7s 1.22s cubic-bezier(.32,.72,0,1) both}
 #splash .sp-bar{width:64px;height:2px;margin-top:14px;border-radius:2px;background:rgba(220,201,166,.15);overflow:hidden;opacity:0;animation:spFade .4s 1.5s both}
 #splash .sp-bar i{display:block;width:40%;height:100%;border-radius:2px;background:#B08D57;animation:spSlide 1.4s 1.55s ease-in-out infinite;will-change:transform}
 @keyframes spGlow{0%{opacity:0;transform:scale(.7)}60%{opacity:1;transform:scale(1.05)}100%{opacity:.7;transform:none}}
@@ -610,10 +608,8 @@ body:has(> #splash:not(.out)) > :not(#splash) { visibility: hidden; }
 #splash.s-herfst{background:#101418 url("splash/herfst/bg-nacht.jpg") center/cover no-repeat}#splash.s-herfst.day{background-color:#4C7AA3;background-image:url("splash/herfst/bg-dag.jpg")}@media (orientation:landscape){#splash.s-herfst{background-image:url("splash/herfst/bg-laptop-nacht.jpg")}#splash.s-herfst.day{background-image:url("splash/herfst/bg-laptop-dag.jpg")}}
 #splash.s-winter{background:#101418 url("splash/winter/bg-nacht.jpg") center/cover no-repeat}#splash.s-winter.day{background-color:#5B80A6;background-image:url("splash/winter/bg-dag.jpg")}@media (orientation:landscape){#splash.s-winter{background-image:url("splash/winter/bg-laptop-nacht.jpg")}#splash.s-winter.day{background-image:url("splash/winter/bg-laptop-dag.jpg")}}
 #splash[class*="s-"] .sp-word{color:#FBF6EE;text-shadow:0 1px 2px rgba(16,20,24,.25),0 2px 18px rgba(16,20,24,.35)}
-#splash[class*="s-"] .sp-tag{color:#DCC9A6;text-shadow:0 1px 2px rgba(16,20,24,.3),0 2px 14px rgba(16,20,24,.35)}
-#splash[class*="s-"].day .sp-tag{color:#FBF6EE}
 #splash[class*="s-"] .sp-bar{background:rgba(251,246,238,.25)}
-@media (prefers-reduced-motion:reduce){.btn.saved,.btn.saved svg path,.flash,.removing::after,.sk,.just-loaded>*,#splash .sp-logo,#splash .sp-lw::before,#splash .sp-word,#splash .sp-tag,#splash .sp-bar,#splash .sp-bar i{animation:none!important;opacity:1}.btn.saved svg path{stroke-dashoffset:0}#splash{transition:none}}
+@media (prefers-reduced-motion:reduce){.btn.saved,.btn.saved svg path,.flash,.removing::after,.sk,.just-loaded>*,#splash .sp-logo,#splash .sp-lw::before,#splash .sp-word,#splash .sp-bar,#splash .sp-bar i{animation:none!important;opacity:1}.btn.saved svg path{stroke-dashoffset:0}#splash{transition:none}}
 /* Aurum v81: iPhone-functies niet meer laten opspringen (zoals Ordo lists-v77, Bjorns vraag 2/12):
    geen dubbeltik-zoom, en op aanraakschermen geen blauwe tekstselectie, vergrootglas of iOS-menu bij vasthouden of slepen.
    Invoervelden (en alles met .select-text) blijven selecteerbaar om te kopiëren/plakken. */
@@ -634,8 +630,8 @@ table.tx th,table.yr th,.bgroup,.cphead{font-size:12.5px}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pvBlur"><feGaussianBlur stdDeviation="4"/></filter></svg>
 
 <!-- v71: opstartscherm. Het icoon staat precies waar het iOS-opstartbeeld het toont; daarna verschijnen naam en slogan. -->
-<div id="splash" aria-hidden="true"><div class="sp-lw"><img class="sp-logo" src="apple-touch-icon.png?v=6" alt="" decoding="sync" fetchpriority="high" width="92" height="92"></div><div class="sp-txt"><div class="sp-word">Aurum</div><div class="sp-tag">Mijn financieel overzicht</div><div class="sp-bar"><i></i></div></div></div>
-<script>/* Seizoen + thema voor het opstartscherm (2/12), vóór het eerste beeld */(function(){try{var s=document.getElementById('splash');if(!s)return;var q=(location.search.match(/[?&]seizoen=(lente|zomer|herfst|winter)/)||[])[1],d=new Date(),md=(d.getMonth()+1)*100+d.getDate();s.classList.add('s-'+(q||(md>=1221||md<320?'winter':md<621?'lente':md<923?'zomer':'herfst')));var t=null;try{t=localStorage.getItem('bf-theme')}catch(e){}t=t||'dark';if(t==='light'||(t==='system'&&matchMedia('(prefers-color-scheme: light)').matches))s.classList.add('day')}catch(e){}})();</script><script>/* 5/12 (Bjorn): volledige opstartanimatie hooguit 3x per dag: de eerste keer 's morgens (5-12u), 's middags (12-18u) en 's avonds (18-5u). Daarna kort (stilstaand beeld, ±1 s). ?seizoen=... toont altijd de volledige versie. */(function(){try{var s=document.getElementById('splash');if(!s||/[?&]seizoen=/.test(location.search))return;var n=new Date(),h=n.getHours(),d=new Date(n);if(h<5)d.setDate(d.getDate()-1);var k=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()+'-'+(h>=5&&h<12?'ochtend':h>=12&&h<18?'middag':'avond');if(localStorage.getItem('mo-splash-aurum')===k)s.classList.add('kort');else localStorage.setItem('mo-splash-aurum',k)}catch(e){}})();</script>
+<div id="splash" aria-hidden="true"><div class="sp-lw"><img class="sp-logo" src="apple-touch-icon.png?v=6" alt="" decoding="sync" fetchpriority="high" width="92" height="92"></div><div class="sp-txt"><div class="sp-word">Aurum</div><div class="sp-bar"><i></i></div></div></div>
+<script>/* Seizoen + thema voor het opstartscherm (2/12), vóór het eerste beeld */(function(){try{var s=document.getElementById('splash');if(!s)return;var q=(location.search.match(/[?&]seizoen=(lente|zomer|herfst|winter)/)||[])[1],d=new Date(),md=(d.getMonth()+1)*100+d.getDate();s.classList.add('s-'+(q||(md>=1221||md<320?'winter':md<621?'lente':md<923?'zomer':'herfst')));var t=null;try{t=localStorage.getItem('bf-theme')}catch(e){}t=t||'dark';if(t==='light'||(t==='system'&&matchMedia('(prefers-color-scheme: light)').matches))s.classList.add('day')}catch(e){}})();</script><script>/* 20/12 (Bjorn): opstartscherm nog maar 1x per dag (een dag loopt van 5u tot 5u). Daarna opent de app meteen, zonder opstartscherm. ?seizoen=... toont het altijd. */(function(){try{var s=document.getElementById('splash');if(!s||/[?&]seizoen=/.test(location.search))return;var n=new Date(),h=n.getHours(),d=new Date(n);if(h<5)d.setDate(d.getDate()-1);var k=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();if(localStorage.getItem('mo-splash-aurum')===k)s.remove();else localStorage.setItem('mo-splash-aurum',k)}catch(e){}})();</script>
 <div class="app">
   <nav class="side" aria-label="Hoofdmenu">
     <div class="brand"><img class="brand-mark" src="apple-touch-icon.png?v=6" alt=""><div><b>Aurum</b><span class="small muted">Mijn financieel overzicht</span></div></div>
@@ -690,7 +686,7 @@ table.tx th,table.yr th,.bgroup,.cphead{font-size:12.5px}
 })();
 // v71: opstartscherm minstens ± 1,2 s (animatie af), weg zodra het dashboard, het inlogscherm of een foutmelding klaarstaat (max 4 s).
 function hideSplash(){const sp=document.getElementById('splash');if(!sp||sp.dataset.out)return;sp.dataset.out='1';
-  const min=(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)?0:sp.classList.contains('kort')?600:3690; // v88 (5/12): kort = ±1 s // v76: trager; v78 (Bjorn, 2/12): 3,69 s zoals Ordo
+  const min=(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)?0:3690; // v76: trager; v78 (Bjorn, 2/12): 3,69 s zoals Ordo
   setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),450)})),Math.max(0,min-performance.now()))}
 setTimeout(hideSplash,4500);
 (function(){
@@ -1279,7 +1275,7 @@ function lineChart(points){
 /* ---------- Weergaven ---------- */
 // 3/12: zolang het opstartscherm nog beweegt (tot ±1,95 s), wacht het eerste zware tekenwerk; het scherm blijft toch tot 3,69 s staan.
 let splashRenderT=0;
-function splashBusy(){const sp=document.getElementById('splash');return sp&&!sp.dataset.out&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)&&!sp.classList.contains('kort')?Math.max(0,1950-performance.now()):0}
+function splashBusy(){const sp=document.getElementById('splash');return sp&&!sp.dataset.out&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)?Math.max(0,1950-performance.now()):0}
 function render(){
   const sw=splashBusy(); if(sw>0){if(!splashRenderT)splashRenderT=setTimeout(()=>{splashRenderT=0;render()},sw);return}
   clearStats();
