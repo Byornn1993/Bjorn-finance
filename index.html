@@ -831,7 +831,21 @@ restorePeriod();
                    uitgaven/levenskosten/eindsaldo rekenen netto; telt nooit als inkomen
    overdracht    = vanaf november 2026 telt het eindsaldo van de vorige maand automatisch
                   als inkomen (rij Over van vorige maand); ook een negatief eindsaldo */
-function txIn(y,m){return S.tx.filter(t=>t.date&&+t.date.slice(0,4)===y&&(!m||+t.date.slice(5,7)===m))}
+/* ---------- Loon voor de volgende maand (v105) ----------
+   Netto loon 1 komt rond de 24ste binnen en hoort bij die maand (de loonstrook), maar je leeft er de maand erna van.
+   De transactie staat op de dag dat het loon binnenkwam. Voor het budget (dashboard, Over van vorige maand,
+   Jaaroverzicht-totalen) telt het één maand later: wat je in februari uitgeeft, gaat af van het loon van januari. */
+const LOON_CATS=['Netto loon 1'], LOON_ROW='Loon van vorige maand';
+const isLoonCat=c=>LOON_CATS.map(N).includes(c);
+const isShiftLoon=t=>t.type==='inkomen'&&isLoonCat(t.category);
+const nextYm=(y,m)=>m===12?{y:y+1,m:1}:{y,m:m+1};
+// Budgetmaand van een transactie: {y,m}
+function budgetYm(t){const y=+t.date.slice(0,4), m=+t.date.slice(5,7); return isShiftLoon(t)?nextYm(y,m):{y,m}}
+// Transacties die meetellen voor het budget van maand m (of heel jaar y als m leeg is)
+function txIn(y,m){return S.tx.filter(t=>{if(!t.date)return false; const b=budgetYm(t); return b.y===y&&(!m||b.m===m)})}
+// Loon dat in maand m binnenkwam en pas de volgende maand meetelt; staat al op je rekening zodra de datum er is
+function loonNext(y,m){const k=y+'-'+String(m).padStart(2,'0'), today=todayStr();
+  return round2(S.tx.filter(t=>isShiftLoon(t)&&t.date.slice(0,7)===k&&t.date<=today).reduce((a,t)=>a+(+t.amount||0),0))}
 // Een lege potIn/potOut bij een overboeking is de rekening.
 function moveKind(t){
   if(t.type!=='overboeking')return null;
@@ -852,9 +866,9 @@ function stats(y,m){
   return r;
 }
 function calcStats(y,m){
-  const L=txIn(y,m); const r={inkomen:0,uitgaven:0,sparen:0,uitPot:0,opname:0,terug:0,terugCats:{},count:L.length,groups:{},cats:{}};
+  const L=txIn(y,m); const r={inkomen:0,loon:0,uitgaven:0,sparen:0,uitPot:0,opname:0,terug:0,terugCats:{},count:L.length,groups:{},cats:{}};
   for(const t of L){const a=+t.amount||0;
-    if(t.type==='inkomen'){r.inkomen+=a;continue}
+    if(t.type==='inkomen'){r.inkomen+=a;if(isShiftLoon(t))r.loon+=a;continue}
     const mk=moveKind(t);
     if(mk==='opname'){r.opname+=a;continue}
     if(mk==='storting'){r.uitgaven+=a;r.sparen+=a;r.groups.spaar=(r.groups.spaar||0)+a;r.cats[SAVE_CAT]=(r.cats[SAVE_CAT]||0)+a;continue}
@@ -865,7 +879,8 @@ function calcStats(y,m){
     const fromPot=!isSaveCat(t.category)&&t.potOut; const ck=fromPot?'Spaarpotjes':t.category;
     const g=fromPot?'vrij':groupOf(t.category).id; r.groups[g]=(r.groups[g]||0)+a; r.cats[ck]=(r.cats[ck]||0)+a;
   }
-  for(const k of ['inkomen','uitgaven','sparen','uitPot','opname','terug'])r[k]=round2(r[k]);
+  for(const k of ['inkomen','loon','uitgaven','sparen','uitPot','opname','terug'])r[k]=round2(r[k]);
+  r.loonNext=m?loonNext(y,m):0;
   r.bruto=r.uitgaven; r.uitgaven=round2(r.bruto-r.terug); // netto uitgaven
   r.carry=round2(carryIn(y,m));
   // v62: geld uit spaarpotjes is geen inkomen (het was al gespaard van je loon). Inkomen = echt inkomen + over van vorige maand.
@@ -889,7 +904,7 @@ function potBalance(p){
 }
 function potTx(p){return S.tx.filter(t=>t.potIn===p.id||t.potOut===p.id).sort((a,b)=>b.date.localeCompare(a.date))}
 // Bank- en spaarrekening rekent mee: potjes + eindsaldo van de huidige maand (zoals Saldo rekening op het dashboard).
-function accountSaldo(){const d=new Date();return S.pots.reduce((a,p)=>a+potBalance(p),0)+stats(d.getFullYear(),d.getMonth()+1).eindsaldo}
+function accountSaldo(){const d=new Date(), st=stats(d.getFullYear(),d.getMonth()+1);return S.pots.reduce((a,p)=>a+potBalance(p),0)+st.eindsaldo+st.loonNext}
 // Een gekoppelde post (linkCat) telt elke uitgave in die categorie op na de stand van linkFrom, zodra haar datum er is.
 function balValue(b){
   if(b.isAccount)return accountSaldo();
@@ -1394,7 +1409,7 @@ function viewDash(){
   const fa=isWide()?fmt:fmt0;
   h+='<section class="card msum"><span class="label">'+MONTHS[ui.m-1]+' in één oogopslag</span><div class="msum3"><div><span>Binnen</span><b>'+fa(st.inkomen)+'</b></div><div><span>Uit</span><b>'+fa(st.uitgaven)+'</b></div><div><span>Over</span><b class="'+(st.eindsaldo<0?'neg':'over')+'">'+fa(st.eindsaldo)+'</b></div></div>'+
     '<div class="small muted brnet" style="margin:4px 0 8px">Uitgaven bruto <b class="num">'+fmt(st.bruto)+'</b> · terugbetaald <b class="num">'+fmt(st.terug)+'</b> · netto <b class="num">'+fmt(st.uitgaven)+'</b></div>'+
-    '<span class="small muted">'+(st.beschikbaar>0?Math.round(st.uitgaven/st.beschikbaar*100)+'% van wat binnenkwam is uitgegeven of gespaard':'Nog geen inkomen deze maand')+(st.sparen?' · waarvan '+fmt(st.sparen)+' gespaard':'')+(st.carry?' · incl. '+fmt(st.carry)+' over van vorige maand':'')+(st.uitPotjes?' · '+fmt(st.uitPotjes)+' uit spaarpotjes (geen inkomen)':'')+'</span></section>';
+    '<span class="small muted">'+(st.beschikbaar>0?Math.round(st.uitgaven/st.beschikbaar*100)+'% van wat binnenkwam is uitgegeven of gespaard':'Nog geen inkomen deze maand')+(st.sparen?' · waarvan '+fmt(st.sparen)+' gespaard':'')+(st.loon?' · incl. '+fmt(st.loon)+' loon '+MONTHS[(ui.m+10)%12].toLowerCase():'')+(st.carry?' · incl. '+fmt(st.carry)+' over van vorige maand':'')+(st.uitPotjes?' · '+fmt(st.uitPotjes)+' uit spaarpotjes (geen inkomen)':'')+'</span></section>';
   h+=dashNotes();
   const K={
     // Alleen in dit vakje: geld dat je uit een potje terug naar je rekening haalde, is geen inkomen en telt niet mee.
@@ -1403,7 +1418,8 @@ function viewDash(){
     // Alleen in dit vakje: wat je deze maand uit een potje terug naar je rekening haalde, telt als minder gespaard.
     gespaard:kpi('Gespaard & belegd',fmt(netSave(st)),netSave(st)<0?'neg':'pos',(hasPrev?deltaChip(netSave(st),netSave(pst),true):'')+(st.opname?'<span class="small muted">'+fmt(st.sparen)+' gespaard − '+fmt(st.opname)+' terug naar je rekening</span>':'')+'<span class="small muted">'+pct((st.inkomen-st.carry-st.opname)?netSave(st)/(st.inkomen-st.carry-st.opname):0)+' van je inkomen</span>'),
     // Saldo rekening = alle spaarpotjes samen + eindsaldo van de gekozen maand; verandert mee met elke transactie.
-    saldo:kpi('Saldo rekening',fmt(totPots+st.eindsaldo),totPots+st.eindsaldo<0?'neg':'','<span class="small muted">potjes '+fmt(totPots)+' + eindsaldo '+fmt(st.eindsaldo)+'</span>'),
+    // v105: + loon dat deze maand al binnenkwam voor volgende maand (dat staat al op je rekening)
+    saldo:(()=>{const v=round2(totPots+st.eindsaldo+st.loonNext);return kpi('Saldo rekening',fmt(v),v<0?'neg':'','<span class="small muted">potjes '+fmt(totPots)+' + eindsaldo '+fmt(st.eindsaldo)+(st.loonNext?' + loon voor '+MONTHS[nextYm(ui.y,ui.m).m-1].toLowerCase()+' '+fmt(st.loonNext):'')+'</span>')})(),
     vermogen:kpi('Netto vermogen',fmt0(bt.netto),'','<span class="small muted">'+fmt0(bt.activa)+' bezit · '+fmt0(bt.schulden)+' schuld</span>')
   };
   h+='<div class="kpis">'+dashItems('kpi',K)+'</div>';
@@ -1628,7 +1644,9 @@ function saveKey(t){
   if(t.type!=='uitgave'||!isSaveCat(t.category))return null;
   return t.potIn?potKey(t.potIn):t.category;
 }
-const rowsOf=s=>(s.grp==='spaar'?saveRowDefs():layoutRows(s.grp)).concat((s.extra||[]).map(r=>({key:r,label:r})));
+// v105: in Inkomsten staat het loon bij zijn eigen maand als info-regel (loonstrook); de regel eronder telt mee.
+const loonRows=rows=>rows.flatMap(r=>isLoonCat(r.key)?[Object.assign({},r,{info:true}),{key:LOON_ROW,label:LOON_ROW}]:[r]);
+const rowsOf=s=>{const base=s.grp==='spaar'?saveRowDefs():layoutRows(s.grp); return (s.id==='in'?loonRows(base):base).concat((s.extra||[]).map(r=>({key:r,label:r})))};
 function yearData(y){
   const inc=Array.from({length:12},()=>({})), exp=Array.from({length:12},()=>({}));
   const potInfo=Array(12).fill(0); // opnames: zichtbaar bij uitgaven Spaarpotjes, maar niet in de totalen
@@ -1637,7 +1655,8 @@ function yearData(y){
   const add=(o,k,a)=>{o[k]=(o[k]||0)+a};
   for(const t of S.tx){
     if(!t.date||+t.date.slice(0,4)!==y)continue; const m=+t.date.slice(5,7)-1, a=+t.amount||0;
-    if(t.type==='inkomen'){add(inc[m],groupOf(t.category).kind==='inkomen'&&CAT_GROUP[t.category]?t.category:'Overige inkomsten',a)}
+    if(t.type==='inkomen'){add(inc[m],groupOf(t.category).kind==='inkomen'&&CAT_GROUP[t.category]?t.category:'Overige inkomsten',a)
+      if(isShiftLoon(t)){const b=budgetYm(t); if(b.y===y)add(inc[b.m-1],LOON_ROW,a)}}
     else if(t.type===TERUG){const c=terugCat(t.category);add(exp[m],known.has(c)?c:'Overig',-a);terugInfo[m]+=a}
     else if(moveKind(t)==='opname'){add(inc[m],POT_ROW,a);potInfo[m]+=a}
     else if(saveKey(t))add(exp[m],saveKey(t),a);
@@ -1646,6 +1665,7 @@ function yearData(y){
       else add(exp[m],known.has(t.category)?t.category:'Overig',a);
     }
   }
+  for(const t of S.tx)if(t.date&&isShiftLoon(t)&&+t.date.slice(0,4)===y-1&&budgetYm(t).y===y)add(inc[0],LOON_ROW,+t.amount||0);
   for(let m=0;m<12;m++){const c=carryIn(y,m+1);if(c)inc[m][CARRY_ROW]=c}
   return {inc,exp,potInfo,terugInfo};
 }
@@ -1675,7 +1695,7 @@ async function layAction(act,el){
   const L=ui.lay, g=el.dataset.g, i=+el.dataset.i, list=L.groups[g]; L.msg='';
   const allNames=()=>Object.values(L.groups).flat().filter(Boolean);
   const askName=(q,def)=>{const n=(prompt(q,def||'')||'').trim(); if(!n)return null;
-    if(n!==def&&(allNames().includes(n)||[POT_ROW,CARRY_ROW,'Overig sparen'].includes(n))){L.msg='De naam <b>'+esc(n)+'</b> bestaat al.';return null} return n};
+    if(n!==def&&(allNames().includes(n)||[POT_ROW,CARRY_ROW,LOON_ROW,'Overig sparen'].includes(n))){L.msg='De naam <b>'+esc(n)+'</b> bestaat al.';return null} return n};
   if(act==='lay-up'&&i>0)[list[i-1],list[i]]=[list[i],list[i-1]];
   if(act==='lay-down'&&i<list.length-1)[list[i+1],list[i]]=[list[i],list[i+1]];
   if(act==='lay-gap')list.push('');
@@ -1717,7 +1737,7 @@ async function saveRenames(){
   const R=ui.ren; if(!R)return; R.msg=''; R.bad='';
   const all=GROUPS.flatMap(g=>g.cats), map={};
   for(const c of all){if(!renOk(c))continue; const n=String(R.v[c]!=null?R.v[c]:c).trim().replace(/\s+/g,' ')||c; if(n!==c)map[c]=n}
-  const finals=all.map(c=>map[c]||c), reserved=[POT_ROW,CARRY_ROW,TERUG_ROW,'Overig sparen'];
+  const finals=all.map(c=>map[c]||c), reserved=[POT_ROW,CARRY_ROW,TERUG_ROW,LOON_ROW,'Overig sparen'];
   const badOld=Object.keys(map).find(o=>reserved.includes(map[o])||finals.filter(x=>x===map[o]).length>1);
   if(badOld){R.bad=badOld; R.msg='De naam <b>'+esc(map[badOld])+'</b> bestaat al. Kies een andere naam.'; render(); renFocus(badOld); return}
   if(!Object.keys(map).length){ui.ren=null; render(); toast('Niets gewijzigd'); return}
@@ -1739,7 +1759,7 @@ function viewYear(){
   const R=ui.ren;
   let h='<div class="head"><div><h1>Jaaroverzicht '+y+'</h1><div class="sub">'+(R?'Tik op een naam om hem aan te passen. Wordt overal in Aurum doorgevoerd.':'Inkomsten en uitgaven per maand, automatisch uit je transacties')+'</div></div>'+(R?'<div class="actions"><button class="btn ghost" type="button" data-act="ren-cancel">Annuleren</button><button class="btn primary" type="button" data-act="ren-save">Bewaren</button></div>':'<div class="monthnav"><button class="iconbtn" type="button" data-act="yprev" aria-label="Vorig jaar">'+ICON.left+'</button><label for="selYJ" style="position:absolute;left:-9999px">Jaar</label><select id="selYJ" class="sel" data-act="sety">'+ys.map(v=>'<option'+(v===y?' selected':'')+'>'+v+'</option>').join('')+'<option value="new">+ Nieuw jaar</option></select><button class="iconbtn" type="button" data-act="ynext" aria-label="Volgend jaar">'+ICON.right+'</button></div>')+'</div>';
   // totalen
-  const secTot=YEAR_LAYOUT.map(s=>Array.from({length:12},(_,m)=>rowsOf(s).reduce((a,r)=>a+((s.id==='in'?d.inc:d.exp)[m][r.key]||0),0)));
+  const secTot=YEAR_LAYOUT.map(s=>Array.from({length:12},(_,m)=>rowsOf(s).reduce((a,r)=>r.info?a:a+((s.id==='in'?d.inc:d.exp)[m][r.key]||0),0)));
   // v62: geld uit spaarpotjes is geen inkomen, maar telt wel mee voor het saldo (dat geld stond op je rekening)
   const potM=d.inc.map(o=>o[POT_ROW]||0);
   const incM=secTot[0], expM=Array.from({length:12},(_,m)=>secTot.slice(1).reduce((a,s)=>a+s[m],0)), netM=incM.map((v,m)=>v+potM[m]-expM[m]);
@@ -1755,12 +1775,12 @@ function viewYear(){
   YEAR_LAYOUT.forEach((s,si)=>{
     const src=s.id==='in'?d.inc:d.exp;
     t+='<tr class="sec"><td colspan="14">'+esc(s.name)+'</td></tr>';
-    for(const {key:r,label,gap} of rowsOf(s)){
+    for(const {key:r,label,gap,info} of rowsOf(s)){
       if(gap){t+='<tr class="gap"><td>&nbsp;</td>'+MSHORT.map((_,m)=>'<td class="'+cc(m).trim()+'"></td>').join('')+'<td class="yt"></td></tr>';continue}
       if(r===TERUG_ROW&&!d.terugInfo.some(Boolean))continue;
       const vals=r===TERUG_ROW?d.terugInfo.map(v=>-v):src.map((o,m)=>(o[r]||0)+(s.id==='vrij'&&r===POT_ROW?d.potInfo[m]:0));
-      const noDrill=r===POT_ROW||r===CARRY_ROW||r===TERUG_ROW||r.startsWith('pot:');
-      t+='<tr data-r="'+esc(r)+'"'+(ui.hlRow===r?' class="hl"':'')+'>'+(R&&renOk(r)?'<td><input class="rin'+(R.v[r]!=null&&R.v[r].trim()!==r?' changed':'')+(R.bad===r?' bad':'')+'" data-c="'+esc(r)+'" value="'+esc(R.v[r]!=null?R.v[r]:r)+'" maxlength="60" autocomplete="off" aria-label="Naam van '+esc(r)+'"></td>':'<td title="'+esc(label)+'">'+esc(label)+(R&&FIXED_CATS.includes(r)?' <span title="Vaste categorie: vangt transacties zonder categorie op"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>':''))+(r===POT_ROW?' <span class="small muted">(uit potjes)</span>':'')+(r===TERUG_ROW?' <span class="small muted">(al afgetrokken per categorie)</span>':'')+(R&&renOk(r)?'':'</td>')+vals.map((v,m)=>cell(v,cc(m),noDrill?null:{m:m+1,c:r})).join('')+cell(r===CARRY_ROW?0:sum(vals),' yt')+'</tr>'}
+      const noDrill=r===POT_ROW||r===CARRY_ROW||r===TERUG_ROW||r===LOON_ROW||r.startsWith('pot:');
+      t+='<tr data-r="'+esc(r)+'"'+(ui.hlRow===r||info?' class="'+[ui.hlRow===r?'hl':'',info?'info':''].filter(Boolean).join(' ')+'"':'')+'>'+(R&&renOk(r)?'<td><input class="rin'+(R.v[r]!=null&&R.v[r].trim()!==r?' changed':'')+(R.bad===r?' bad':'')+'" data-c="'+esc(r)+'" value="'+esc(R.v[r]!=null?R.v[r]:r)+'" maxlength="60" autocomplete="off" aria-label="Naam van '+esc(r)+'"></td>':'<td title="'+esc(label)+'">'+esc(label)+(R&&FIXED_CATS.includes(r)?' <span title="Vaste categorie: vangt transacties zonder categorie op"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>':''))+(r===POT_ROW?' <span class="small muted">(uit potjes)</span>':'')+(r===TERUG_ROW?' <span class="small muted">(al afgetrokken per categorie)</span>':'')+(info?' <span class="small muted">(loonstrook)</span>':'')+(R&&renOk(r)?'':'</td>')+vals.map((v,m)=>cell(v,cc(m),noDrill?null:{m:m+1,c:r})).join('')+cell(r===CARRY_ROW?0:sum(vals),' yt')+'</tr>'}
     t+='<tr class="tot"><td>'+esc(s.total)+'</td>'+secTot[si].map((v,m)=>cell(v,cc(m))).join('')+cell(sum(secTot[si])-(si===0?cTot:0),' yt')+'</tr>';
     if(s.id==='in'&&tPot)t+='<tr class="info"><td title="Uit spaarpotjes (geen inkomen)">Uit spaarpotjes <span class="small muted">(geen inkomen)</span></td>'+potM.map((v,m)=>cell(v,cc(m))).join('')+cell(tPot,' yt')+'</tr>';
   });
@@ -1770,6 +1790,7 @@ function viewYear(){
   t+='</tbody></table></div>';
   h+='<section class="card" style="padding:0;overflow:hidden"><div style="padding:16px 18px 10px"><h2>Overzicht per categorie</h2><div class="cap" style="margin:0">Tik op een bedrag om de transacties te zien'+(isWide()?'':'. Veeg opzij voor alle maanden')+'</div>'+(R?'<div class="note" role="'+(R.msg?'alert':'note')+'" style="margin:10px 0 0">'+(R.msg||'Namen met een slotje vangen transacties zonder categorie op en blijven daarom staan.')+'</div>':'')+'</div>'+t+'</section>'+chart;
   if(tPot)h+='<div class="note">Geld uit je spaarpotjes is geen inkomen: je had het al gespaard van je loon. Het staat daarom apart onder Totaal en telt alleen mee voor het netto saldo.</div>';
+  if(d.inc.some(o=>o[LOON_ROW]||LOON_CATS.some(c=>o[N(c)])))h+='<div class="note">Je loon staat bij de maand van de loonstrook (grijze regel). Je leeft er de maand erna van, dus daar telt het mee: regel '+LOON_ROW+'. Totalen en netto saldo rekenen met die regel, net als het dashboard.</div>';
   if(!active)h+='<div class="note">Voor '+y+' zijn nog geen transacties. Zodra je iets boekt met een datum in '+y+', vult dit overzicht zich vanzelf.</div>';
   return h;
 }
@@ -1832,13 +1853,15 @@ function viewTx(){
       if(ui.sort.k==='date'&&t.date!==last){last=t.date;h+='<div class="daysep">'+fdate(t.date)+'</div>'}
       const g=t.type==='overboeking'?null:groupOf(t.category);
       const col=t.type==='overboeking'?'--c4':g.color;
-            h+='<button class="li" type="button" data-act="edit" data-id="'+esc(t.id)+'"><span class="ic" style="color:var('+col+')" aria-hidden="true"></span><span class="t"><b>'+esc(t.description||t.category||'Overboeking')+'</b><span>'+(t.type==='overboeking'?esc(potName(t.potOut)+' → '+potName(t.potIn)):t.type===TERUG?'Terugbetaling · '+esc(t.category):esc(t.category))+(t.potOut&&t.type==='uitgave'?' · uit '+esc(potName(t.potOut)):'')+(t.potIn&&t.type==='uitgave'?' · naar '+esc(potName(t.potIn)):'')+(t.receipt?' · bonnetje':'')+'</span></span><span class="a '+(isPlus(t)?'amt-in':'')+'">'+(isPlus(t)?'+':t.type==='uitgave'?'−':'')+fmt(t.amount)+(ui.sort.k!=='date'?'<span>'+fdate(t.date)+'</span>':'')+'</span></button>';
+            h+='<button class="li" type="button" data-act="edit" data-id="'+esc(t.id)+'"><span class="ic" style="color:var('+col+')" aria-hidden="true"></span><span class="t"><b>'+esc(t.description||t.category||'Overboeking')+'</b><span>'+(t.type==='overboeking'?esc(potName(t.potOut)+' → '+potName(t.potIn)):t.type===TERUG?'Terugbetaling · '+esc(t.category):esc(t.category))+(t.potOut&&t.type==='uitgave'?' · uit '+esc(potName(t.potOut)):'')+(t.potIn&&t.type==='uitgave'?' · naar '+esc(potName(t.potIn)):'')+(isShiftLoon(t)?' · budget '+esc(loonFor(t)):'')+(t.receipt?' · bonnetje':'')+'</span></span><span class="a '+(isPlus(t)?'amt-in':'')+'">'+(isPlus(t)?'+':t.type==='uitgave'?'−':'')+fmt(t.amount)+(ui.sort.k!=='date'?'<span>'+fdate(t.date)+'</span>':'')+'</span></button>';
     }
     h+='</div>';
   }
   return h;
 }
+const loonFor=t=>MONTHS[budgetYm(t).m-1].toLowerCase();
 function potCell(t){
+  if(isShiftLoon(t))return '<span class="tag">budget '+esc(loonFor(t))+'</span>';
   if(t.type==='overboeking')return '<span class="tag">'+esc(potName(t.potOut))+' → '+esc(potName(t.potIn))+'</span>';
   if(t.potIn)return '<span class="tag">naar '+esc(potName(t.potIn))+'</span>';
   if(t.potOut)return '<span class="tag">uit '+esc(potName(t.potOut))+'</span>';
@@ -2414,6 +2437,7 @@ function drawSheet(){
   if(t.type==='overboeking')h+='<div class="row2"><label class="field">Van<select id="sFrom" data-f="potOut">'+potOptions(t.potOut||'',true,'Kies…')+'</select></label><label class="field">Naar<select id="sTo" data-f="potIn">'+potOptions(t.potIn||'',true,'Kies…')+'</select></label></div><span class="hint">Rekening naar potje telt als sparen, potje naar rekening als inkomen uit potjes. Tussen twee potjes telt het niet mee.</span>';
   else if(isSave)h+='<label class="field">Naar spaarpotje<select id="sPotIn" data-f="potIn">'+potOptions(t.potIn||'',false,'Geen potje (beleggen of pensioen)')+'</select></label>';
   const potOutH=(t.type==='uitgave'&&!isSave)?'<label class="field">Betaald uit potje<select id="sPotOut" data-f="potOut">'+potOptions(t.potOut||'',false,'Nee, gewoon van mijn rekening')+'</select></label>':'';
+  if(t.type==='inkomen')h+='<span class="hint">Zet je loon op de dag dat het binnenkomt. '+esc(N(LOON_CATS[0]))+' telt voor je budget van de maand erna.</span>';
   if(t.type===TERUG)h+='<span class="hint">Geld dat je terugkrijgt voor een gedeelde uitgave. Het verlaagt je uitgaven in deze categorie en telt niet als inkomen.</span>';
   h+='<label class="field">Omschrijving<input id="sDesc" placeholder="'+(t.type==='inkomen'?'Bijv. loon oktober':t.type===TERUG?'Bijv. Stephanie, Payconiq':'Bijv. supermarkt')+'" value="'+esc(t.description)+'" data-f="description"></label>';
   // potje, notitie en bonnetje gebruik je zelden: die staan onder Meer details (open als er al iets in staat)
