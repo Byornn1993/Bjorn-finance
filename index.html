@@ -626,6 +626,42 @@ html { touch-action: manipulation; }
 .label{font-size:12.5px;font-weight:600}
 table.tx th,table.yr th,.bgroup,.cphead{font-size:12.5px}
 .kpi.hero{background:var(--card);box-shadow:none;border-color:var(--line)}
+/* v103 Delen */
+.dl-back{margin:0 0 -4px -8px;align-self:flex-start}
+.dl-tabs{max-width:360px}
+.seg.seg2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.dl-bals{display:flex;flex-direction:column;margin-top:6px}
+.dl-bal{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line-2)}
+.dl-bal:last-child{border-bottom:0}
+.dl-bal b{font-weight:600}
+.dl-bal .s{display:block;font-size:12px;color:var(--muted)}
+.dl-track{position:relative;height:10px;border-radius:99px;background:var(--line-2)}
+.dl-track::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--line)}
+.dl-track i{position:absolute;top:0;bottom:0;border-radius:99px}
+.dl-track i.p{left:50%;background:var(--pos)}.dl-track i.n{right:50%;background:var(--neg)}
+.dl-v{font-weight:700;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.dl-pos{color:var(--pos)}.dl-neg{color:var(--neg)}
+.dl-pay{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line-2)}
+.dl-pay:last-child{border-bottom:0}
+.dl-form{display:flex;flex-direction:column;gap:14px}
+.dl-gm{display:flex;gap:8px;align-items:center}
+.dl-gm input{flex:1}
+.dl-mems{display:flex;flex-direction:column}
+.dl-mem{display:grid;grid-template-columns:auto minmax(0,1fr) 120px;column-gap:10px;align-items:center;min-height:48px;border-bottom:1px solid var(--line-2)}
+.dl-mem:last-child{border-bottom:0}
+.dl-mem input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
+.dl-mem label{font-weight:600;cursor:pointer}
+.dl-mem input[inputmode]{height:40px;border:1px solid var(--line);border-radius:10px;background:var(--input);padding:0 10px;color:var(--fg);font-size:16px;width:100%;text-align:right}
+.dl-mem .s{font-size:12.5px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.dl-mem input[inputmode]+.s{grid-column:2/4;margin:-6px 0 8px}
+.dl-mem.off label{opacity:.5}
+.dl-rest{font-size:13.5px;padding:10px 12px;border-radius:12px;background:var(--pos-soft);color:var(--pos)}
+.dl-rest.bad{background:var(--neg-soft);color:var(--neg)}
+.dl-submit{height:50px;justify-content:center;font-size:16px}
+.dl-center{justify-content:center}
+.btn.ghost.dl-center{border:0}
+.scrim.dl-still .sheet{animation:none}
+@media (max-width:600px){.dl-bal{grid-template-columns:minmax(0,1fr) auto;row-gap:8px}.dl-bal .dl-track{grid-column:1/3;order:3}}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pvBlur"><feGaussianBlur stdDeviation="4"/></filter></svg>
 
@@ -641,6 +677,7 @@ table.tx th,table.yr th,.bgroup,.cphead{font-size:12.5px}
     <a href="#potjes" data-nav="potjes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 9h14l-1.2 11H6.2zM9 9V7a3 3 0 0 1 6 0v2"/></svg>Spaarpotjes</a>
     <a href="#balans" data-nav="balans"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M5 7h14M3 14l2-6 2 6a2 2 0 0 1-4 0zM17 14l2-6 2 6a2 2 0 0 1-4 0z"/></svg>Balans</a>
     <a href="#sales" data-nav="sales"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Sales</a>
+    <a href="#delen" data-nav="delen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2A5 5 0 0 1 21 19"/></svg>Delen</a>
     <button class="sidemore" type="button" data-act="more"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>Meer</button>
   </nav>
 
@@ -1281,7 +1318,7 @@ function render(){
   clearStats();
   const main=document.getElementById('main');
   document.querySelectorAll('[data-nav]').forEach(a=>{const on=a.dataset.nav===ui.view;on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
-  const mb=document.querySelector('[data-navmore]'); if(mb)mb.classList.toggle('on',['sales','abonnementen','balans','import'].includes(ui.view));
+  const mb=document.querySelector('[data-navmore]'); if(mb)mb.classList.toggle('on',['sales','delen','abonnementen','balans','import'].includes(ui.view));
   document.body.classList.toggle('auth',authState!=='in');
   if(authState==='laden'){main.innerHTML=SKEL();return}
   if(authState==='uit'){main.innerHTML=viewLogin();hideSplash();return}
@@ -1290,7 +1327,7 @@ function render(){
   hideSplash();
   if(ui.view==='import'){main.innerHTML=viewImport();return}
   const v=ui.view; if(v!=='jaar')ui.ren=null; // v80: bewerkstand van de namen sluit als je de pagina verlaat
-  main.innerHTML= offlineBar()+(v==='jaar'?viewYear(): v==='transacties'?viewTx(): v==='potjes'?viewPots(): v==='balans'?viewBalance(): v==='abonnementen'?viewSubs(): v==='sales'?viewSales(): viewDash());
+  main.innerHTML= offlineBar()+(v==='jaar'?viewYear(): v==='transacties'?viewTx(): v==='potjes'?viewPots(): v==='balans'?viewBalance(): v==='abonnementen'?viewSubs(): v==='sales'?viewSales(): v==='delen'?viewDelen(): viewDash());
   const h1=main.querySelector('.head h1'); if(h1)h1.insertAdjacentHTML('beforeend',v==='jaar'&&!ui.lay?'<span class="hdicons">'+pvMini()+yrBtns()+'</span>':pvMini());
   const hd=main.querySelector('.head'); if(hd)hd.insertAdjacentHTML('beforeend',themeBtn());
   // v71: na het laden schuift de inhoud zacht in; een net bewaarde transactie licht kort goud op
@@ -1910,7 +1947,7 @@ function closeMore(){
 }
 function closeSheet(discard){
   if(discard&&F&&F.newReceipt&&assets){assets.delete(F.newReceipt.id).catch(()=>{})}
-  F=null;PW=null;CP=null;MORE=false;SF=null;PK=null;document.getElementById('sheetRoot').innerHTML='';
+  F=null;PW=null;CP=null;MORE=false;SF=null;PK=null;DG=null;DX=null;document.getElementById('sheetRoot').innerHTML='';
 }
 
 /* ---------- Sales ----------
@@ -2049,6 +2086,239 @@ async function submitPack(){
   closeSheet(false); toast('Aankoop verpakking bewaard · '+fmt(packUnit())+' per stuk');
 }
 
+/* ---------- Delen (v103) ----------
+   Gedeelde uitgaven per groep, zoals Tricount. Staat los, zoals Sales: telt niet mee in het dashboard of in Transacties.
+   Groep:   soort prognose, id groep-…  {kind:'groep', name, members:[{id, name, me}], created}
+   Boeking: soort prognose, id gtx-…    {kind:'gtx', group, type:'uitgave'|'inkomen'|'terug', desc, amount, date, by, to,
+                                         split:'gelijk'|'bedrag'|'procent'|'aandeel', w:{lid: waarde}, created}
+   Alles wordt in centen gerekend. Saldo = betaald − aandeel (inkomen telt omgekeerd).
+   Vereffenen: greedy debt simplification (grootste schuldenaar betaalt grootste schuldeiser, tot iedereen op nul staat). */
+const DL_TYPES=[['uitgave','Uitgave'],['inkomen','Inkomen'],['terug','Terugbetaling']];
+const DL_SPLITS=[['gelijk','Gelijk'],['bedrag','Bedragen'],['procent','Procenten'],['aandeel','Aandelen']];
+const DL_ICON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2A5 5 0 0 1 21 19"/></svg>';
+const dlGroups=()=>S.prognose.filter(d=>d.kind==='groep').sort((a,b)=>(b.created||0)-(a.created||0));
+const dlTx=gid=>S.prognose.filter(d=>d.kind==='gtx'&&d.group===gid).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.created||0)-(a.created||0));
+const dlCents=v=>Math.round((+v||0)*100);
+const dlMe=g=>((g.members||[]).find(m=>m.me)||{}).id;
+const dlName=(g,id)=>{const m=(g.members||[]).find(x=>x.id===id);return m?m.name:'Onbekend'};
+const dlFmt=c=>(c>0?'+':c<0?'−':'')+fmt(Math.abs(c)/100);
+const dlCls=c=>c>0?'dl-pos':c<0?'dl-neg':'muted';
+
+// Verdeelt c centen volgens gewichten. De restcenten gaan naar de grootste rest, zodat de som altijd exact c is.
+function dlByWeight(c,w){
+  const ids=Object.keys(w).filter(i=>w[i]>0), tot=ids.reduce((a,i)=>a+w[i],0), out={};
+  if(!tot)return out;
+  let used=0;
+  const fr=ids.map((i,ix)=>{const x=c*w[i]/tot, f=Math.floor(x); out[i]=f; used+=f; return [x-f,ix,i]});
+  fr.sort((p,q)=>q[0]-p[0]||p[1]-q[1]);
+  for(let r=c-used,k=0;r>0;r--,k++)out[fr[k%fr.length][2]]++;
+  return out;
+}
+// Aandeel per lid in centen
+function dlShares(t){
+  const c=dlCents(t.amount), w=t.w||{}, o={};
+  if(t.type==='terug')return {[t.to]:c};
+  if(t.split==='bedrag'){for(const i in w)if(+w[i]>0)o[i]=dlCents(w[i]);return o}
+  for(const i in w)if(+w[i]>0)o[i]=t.split==='gelijk'?1:+w[i];
+  return dlByWeight(c,o);
+}
+// Stap 1: netto saldo per lid, in centen
+function dlBalances(g){
+  const b={};
+  (g.members||[]).forEach(m=>{b[m.id]={paid:0,share:0,net:0}});
+  for(const t of dlTx(g.id)){
+    const sg=t.type==='inkomen'?-1:1, sh=dlShares(t);
+    if(b[t.by])b[t.by].paid+=sg*dlCents(t.amount);
+    for(const i in sh)if(b[i])b[i].share+=sg*sh[i];
+  }
+  for(const i in b)b[i].net=b[i].paid-b[i].share;
+  return b;
+}
+// Stap 2 en 3: schuldeisers en schuldenaars koppelen, met een drempel van een halve cent
+function dlSettle(b){
+  const E=0.5, out=[]; let cr=[], db=[];
+  for(const i in b){if(b[i].net>E)cr.push({id:i,v:b[i].net}); else if(b[i].net<-E)db.push({id:i,v:b[i].net})}
+  while(cr.length&&db.length){
+    cr.sort((x,y)=>y.v-x.v); db.sort((x,y)=>x.v-y.v);
+    const c=cr[0], d=db[0], a=Math.min(Math.abs(d.v),c.v);
+    out.push({from:d.id,to:c.id,cents:a});
+    d.v+=a; c.v-=a;
+    cr=cr.filter(x=>Math.abs(x.v)>E); db=db.filter(x=>Math.abs(x.v)>E);
+  }
+  return out;
+}
+// Totale uitgaven van de groep en jouw aandeel erin (terugbetalingen tellen niet mee)
+function dlTotals(g){
+  const me=dlMe(g); let total=0, mine=0;
+  for(const t of dlTx(g.id)){
+    if(t.type==='terug')continue;
+    const sg=t.type==='inkomen'?-1:1;
+    total+=sg*dlCents(t.amount);
+    if(me)mine+=sg*(dlShares(t)[me]||0);
+  }
+  return {total,mine};
+}
+
+function viewDelen(){
+  const gs=dlGroups(), g=gs.find(x=>x.id===ui.dg);
+  return g?viewGroup(g):viewGroups(gs);
+}
+function viewGroups(gs){
+  let h='<div class="head"><div><h1>Delen</h1><div class="sub">Gedeelde uitgaven bijhouden en vereffenen</div></div><div class="actions"><button class="btn primary onlywide" type="button" data-act="dg-new">'+ICON.plus+'Nieuwe groep</button></div></div>';
+  h+='<div class="list">'+(gs.length?gs.map(g=>{
+    const me=dlMe(g), b=dlBalances(g), n=me&&b[me]?b[me].net:0;
+    return '<button class="li" type="button" data-act="dg-open" data-id="'+esc(g.id)+'"><span class="t"><b>'+esc(g.name)+'</b><span>'+(g.members||[]).map(m=>esc(m.name)).join(', ')+'</span></span>'+
+      '<span class="a '+dlCls(n)+'">'+dlFmt(n)+'<span>'+(n>0?'je krijgt terug':n<0?'je moet betalen':'vereffend')+'</span></span></button>';
+  }).join(''):'<div class="empty">Nog geen groepen. Maak er een met '+(isWide()?'de knop Nieuwe groep':'de gouden plusknop')+'.</div>')+'</div>';
+  return h;
+}
+function viewGroup(g){
+  const me=dlMe(g), b=dlBalances(g), tot=dlTotals(g), tab=ui.dtab||'uitgaven', mine=me&&b[me]?b[me].net:0;
+  let h='<button class="btn small ghost dl-back" type="button" data-act="dg-back">'+ICON.left+'Groepen</button>';
+  h+='<div class="head"><div><h1>'+esc(g.name)+'</h1><div class="sub">'+(g.members||[]).map(m=>esc(m.name)).join(', ')+'</div></div><div class="actions"><button class="btn small" type="button" data-act="dg-edit">'+ICON.edit+'Groep</button><button class="btn primary onlywide" type="button" data-act="dx-new">'+ICON.plus+'Uitgave</button></div></div>';
+  h+='<section class="card msum"><div class="msum3"><div><span>Mijn uitgaven</span><b>'+fmt(tot.mine/100)+'</b></div><div><span>Totale uitgaven</span><b>'+fmt(tot.total/100)+'</b></div><div><span>Mijn saldo</span><b class="'+(mine<0?'neg':mine>0?'over':'')+'">'+dlFmt(mine)+'</b></div></div></section>';
+  h+='<div class="seg seg2 dl-tabs" role="group" aria-label="Weergave">'+[['uitgaven','Uitgaven'],['saldi','Saldi']].map(([k,n])=>'<button type="button" data-act="dtab" data-v="'+k+'" aria-pressed="'+(tab===k)+'">'+n+'</button>').join('')+'</div>';
+  return h+(tab==='saldi'?dlSaldi(g,b):dlList(g));
+}
+function dlList(g){
+  const L=dlTx(g.id), all=(g.members||[]).length;
+  if(!L.length)return '<div class="empty">Nog geen uitgaven in deze groep. Voeg er een toe met '+(isWide()?'de knop Uitgave':'de gouden plusknop')+'.</div>';
+  return '<div class="list">'+L.map(t=>{
+    const n=Object.keys(dlShares(t)).length, voor=n===all?'iedereen':n+(n===1?' persoon':' personen');
+    const sub=t.type==='terug'?esc(dlName(g,t.by))+' aan '+esc(dlName(g,t.to)):(t.type==='inkomen'?'Ontvangen door ':'Betaald door ')+esc(dlName(g,t.by))+' · voor '+voor;
+    return '<button class="li" type="button" data-act="dx-edit" data-id="'+esc(t.id)+'"><span class="t"><b>'+esc(t.desc||'Uitgave')+'</b><span>'+sub+' · '+fdate(t.date)+'</span></span>'+
+      '<span class="a'+(t.type==='inkomen'?' amt-in':'')+'">'+(t.type==='inkomen'?'+':'')+fmt(t.amount)+'<span>'+(t.type==='terug'?'terugbetaling':t.type==='inkomen'?'inkomen':DL_SPLITS.find(s=>s[0]===t.split)[1].toLowerCase())+'</span></span></button>';
+  }).join('')+'</div>';
+}
+function dlSaldi(g,b){
+  const max=Math.max(1,...Object.values(b).map(x=>Math.abs(x.net))), pays=dlSettle(b);
+  let h='<section class="card"><h2>Saldo per persoon</h2><div class="dl-bals">'+(g.members||[]).map(m=>{const x=b[m.id], w=Math.round(Math.abs(x.net)/max*50);
+    return '<div class="dl-bal"><span><b>'+esc(m.name)+(m.me?' (ik)':'')+'</b><span class="s">betaald '+fmt(x.paid/100)+' · aandeel '+fmt(x.share/100)+'</span></span>'+
+      '<span class="dl-track"><i class="'+(x.net>=0?'p':'n')+'" style="width:'+w+'%"></i></span><span class="dl-v '+dlCls(x.net)+'">'+dlFmt(x.net)+'</span></div>'}).join('')+'</div></section>';
+  h+='<section class="card"><h2>Terugbetalingen</h2>'+(pays.length?'<div class="cap">Het kleinste aantal betalingen om iedereen op nul te zetten. Tik op Betaald als het geld overgemaakt is.</div>'+pays.map((p,i)=>
+    '<div class="dl-pay"><span><b>'+esc(dlName(g,p.from))+'</b> betaalt <b class="num">'+fmt(p.cents/100)+'</b> aan <b>'+esc(dlName(g,p.to))+'</b></span><button class="btn small" type="button" data-act="dx-pay" data-i="'+i+'">Betaald</button></div>').join(''):'<div class="empty">Alles vereffend. Iedereen staat op nul.</div>')+'</section>';
+  return h;
+}
+
+/* Formulier groep */
+let DG=null;
+function openGroup(g){
+  DG={g:g?JSON.parse(JSON.stringify(g)):{name:'',members:[{id:'m'+newId().slice(0,6),name:'',me:true},{id:'m'+newId().slice(0,6),name:''}]},isNew:!g,confirmDel:false,err:''};
+  drawGroup();
+  const a=document.getElementById('dgName'); if(a&&!g)a.focus();
+}
+function readGroup(){if(!DG)return;const n=document.getElementById('dgName');if(n)DG.g.name=n.value;document.querySelectorAll('#dgForm [data-dgm]').forEach(el=>{DG.g.members[+el.dataset.dgm].name=el.value})}
+function drawGroup(){
+  if(!DG)return; const used=new Set();
+  if(!DG.isNew)dlTx(DG.g.id).forEach(t=>{used.add(t.by);if(t.to)used.add(t.to);Object.keys(dlShares(t)).forEach(i=>used.add(i))});
+  let h='<div class="scrim'+(document.getElementById('dgForm')?' dl-still':'')+'" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dgT"><div class="shead"><h2 id="dgT">'+(DG.isNew?'Nieuwe groep':'Groep bewerken')+'</h2><button class="iconbtn" type="button" data-act="close" aria-label="Sluiten"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'+
+    '<form id="dgForm" class="dl-form" novalidate><label class="field">Naam van de groep<input id="dgName" placeholder="Bijv. Weekend Ardennen" value="'+esc(DG.g.name)+'"></label>'+
+    '<div class="field">Deelnemers'+DG.g.members.map((m,i)=>'<div class="dl-gm"><input data-dgm="'+i+'" placeholder="'+(m.me?'Jouw naam':'Naam')+'" value="'+esc(m.name)+'" aria-label="Deelnemer '+(i+1)+'">'+(m.me?'<span class="small muted">ik</span>':used.has(m.id)?'':'<button class="btn small ghost" type="button" data-act="dg-rm" data-i="'+i+'" aria-label="Deelnemer weghalen">'+ICON.trash+'</button>')+'</div>').join('')+'</div>'+
+    '<button class="btn small" type="button" data-act="dg-add">'+ICON.plus+'Deelnemer toevoegen</button>'+
+    (DG.err?'<div class="err" role="alert">'+esc(DG.err)+'</div>':'')+
+    '<button class="btn primary dl-submit" type="submit">Opslaan</button>';
+  if(!DG.isNew)h+=DG.confirmDel?'<div class="actions dl-center"><span class="small">Groep en al haar uitgaven verwijderen?</span><button class="btn small danger" type="button" data-act="dg-del">Ja, verwijderen</button><button class="btn small" type="button" data-act="dg-delno">Nee</button></div>':'<button class="btn ghost danger dl-center" type="button" data-act="dg-delask">Groep verwijderen</button>';
+  document.getElementById('sheetRoot').innerHTML=h+'</form></div></div>';
+}
+async function submitGroup(){
+  if(!DG)return; readGroup();
+  const name=DG.g.name.trim(), members=DG.g.members.map(m=>Object.assign({},m,{name:m.name.trim()})).filter(m=>m.name||m.me);
+  if(!name){DG.err='Geef de groep een naam.';drawGroup();return}
+  if(members.some(m=>!m.name)){DG.err='Vul jouw naam in.';drawGroup();return}
+  if(members.length<2){DG.err='Een groep heeft minstens twee deelnemers.';drawGroup();return}
+  const id=DG.g.id||('groep-'+newId());
+  const ok=await save('prognose',id,{kind:'groep',name,members:members.map(m=>m.me?{id:m.id,name:m.name,me:true}:{id:m.id,name:m.name}),created:DG.g.created||Date.now()});
+  if(!ok||!DG)return;
+  const isNew=DG.isNew; closeSheet(false); if(isNew){ui.dg=id;ui.dtab='uitgaven'} render(); toast(isNew?'Groep aangemaakt':'Groep bijgewerkt');
+}
+async function deleteGroup(){
+  if(!DG||!DG.g.id)return; const id=DG.g.id;
+  for(const t of dlTx(id))await remove('prognose',t.id);
+  if(await remove('prognose',id)){closeSheet(false);ui.dg=null;render();toast('Groep verwijderd')}
+}
+
+/* Formulier boeking */
+let DX=null;
+function openDx(g,t){
+  const ms=g.members||[], me=dlMe(g)||ms[0].id;
+  const x=t?JSON.parse(JSON.stringify(t)):{type:'uitgave',desc:'',amount:'',date:todayStr(),by:me,to:(ms.find(m=>m.id!==me)||ms[0]).id,split:'gelijk',w:Object.fromEntries(ms.map(m=>[m.id,1]))};
+  DX={g,t:x,isNew:!t,confirmDel:false,err:'',on:{},val:{}};
+  ms.forEach(m=>{const v=x.w&&x.w[m.id]; DX.on[m.id]=!!(+v>0); DX.val[m.id]=x.split==='gelijk'||!(+v>0)?'':x.split==='bedrag'?amtStr(v):String(v).replace('.',',')});
+  if(!t)ms.forEach(m=>{DX.on[m.id]=true});
+  drawDx(); DX.start=dxSnap();
+  const a=document.getElementById(t?'dxDesc':'dxAmount'); if(a&&!t)a.focus();
+}
+function dxSnap(){dxRead();return JSON.stringify([DX.t,DX.on,DX.val])}
+function dxRead(){
+  if(!DX)return;
+  document.querySelectorAll('#dxForm [data-dx]').forEach(el=>{DX.t[el.dataset.dx]=el.value});
+  document.querySelectorAll('#dxForm [data-dxv]').forEach(el=>{DX.val[el.dataset.dxv]=el.value});
+}
+function askCloseDx(){
+  if(DX&&dxSnap()!==DX.start&&!confirm('Wat je invulde is nog niet bewaard. Weggooien?'))return;
+  closeSheet(true);
+}
+// Bouwt de boeking uit het formulier en controleert de verdeling tot op de cent
+function dxBuild(){
+  const x=DX.t, a=parseAmount(x.amount), c=Math.round(a*100);
+  const t={kind:'gtx',group:DX.g.id,type:x.type,desc:(x.desc||'').trim(),amount:round2(a),date:x.date||todayStr(),by:x.by,created:x.created||Date.now()};
+  if(!isFinite(a)||!(c>0))return {t,err:'Vul een bedrag in, bijvoorbeeld 12,50.'};
+  if(x.type==='terug'){t.to=x.to;if(!t.desc)t.desc='Terugbetaling';return t.to===t.by?{t,err:'Van en Aan moeten twee verschillende personen zijn.'}:{t,ok:dlName(DX.g,t.by)+' betaalt '+fmt(a)+' aan '+dlName(DX.g,t.to)}}
+  t.split=x.split;
+  const on=(DX.g.members||[]).filter(m=>DX.on[m.id]).map(m=>m.id);
+  if(!on.length)return {t,err:'Vink minstens één persoon aan.'};
+  if(x.split==='gelijk'){t.w=Object.fromEntries(on.map(i=>[i,1]));return {t,ok:fmt(a)+' gelijk verdeeld over '+on.length+(on.length===1?' persoon':' personen')}}
+  const w={};
+  for(const i of on){const v=parseAmount(DX.val[i]);if(!isFinite(v)||v<0)return {t,err:'Vul een geldige waarde in voor '+dlName(DX.g,i)+'.'};w[i]=x.split==='bedrag'?round2(v):v}
+  t.w=w;
+  if(x.split==='bedrag'){const s=on.reduce((n,i)=>n+dlCents(w[i]),0);return s===c?{t,ok:'Verdeeld: '+fmt(s/100)+' van '+fmt(a)}:{t,err:s<c?'Nog te verdelen: '+fmt((c-s)/100):'Te veel verdeeld: '+fmt((s-c)/100)}}
+  const s=on.reduce((n,i)=>n+w[i],0);
+  if(x.split==='procent'){const r=Math.round(s*100)/100;return r===100?{t,ok:'100% verdeeld'}:{t,err:'De procenten tellen op tot '+String(r).replace('.',',')+'%, dat moet 100% zijn.'}}
+  return s>0?{t,ok:String(s).replace('.',',')+' aandelen in totaal'}:{t,err:'Geef minstens één persoon een aandeel.'};
+}
+function drawDx(){
+  if(!DX)return; const x=DX.t, g=DX.g, ms=g.members||[], opts=sel=>ms.map(m=>'<option value="'+esc(m.id)+'"'+(m.id===sel?' selected':'')+'>'+esc(m.name)+'</option>').join('');
+  const unit={bedrag:'0,00',procent:'%',aandeel:'1'}[x.split];
+  let h='<div class="scrim'+(document.getElementById('dxForm')?' dl-still':'')+'" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dxT"><div class="shead"><h2 id="dxT">'+(DX.isNew?'Nieuwe boeking':'Boeking bewerken')+'</h2><button class="iconbtn" type="button" data-act="close" aria-label="Sluiten"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'+
+    '<form id="dxForm" class="dl-form" novalidate><div class="seg" role="group" aria-label="Soort">'+DL_TYPES.map(([k,n])=>'<button type="button" data-act="dx-type" data-v="'+k+'" aria-pressed="'+(x.type===k)+'">'+n+'</button>').join('')+'</div>'+
+    '<label class="field">Bedrag<input id="dxAmount" class="amount" inputmode="decimal" placeholder="0,00" value="'+esc(amtStr(x.amount))+'" data-dx="amount"></label>'+
+    '<label class="field">Omschrijving<input id="dxDesc" placeholder="'+(x.type==='terug'?'Terugbetaling':'Bijv. Boodschappen')+'" value="'+esc(x.desc)+'" data-dx="desc"></label>'+
+    '<div class="row2"><label class="field">'+(x.type==='inkomen'?'Ontvangen door':x.type==='terug'?'Van':'Betaald door')+'<select id="dxBy" data-dx="by">'+opts(x.by)+'</select></label>'+
+    (x.type==='terug'?'<label class="field">Aan<select id="dxTo" data-dx="to">'+opts(x.to)+'</select></label>':'<label class="field">Datum<input id="dxDate" type="date" value="'+esc(x.date)+'" data-dx="date"></label>')+'</div>'+
+    (x.type==='terug'?'<label class="field">Datum<input id="dxDate" type="date" value="'+esc(x.date)+'" data-dx="date"></label>':
+      '<div class="field">Verdeling<div class="seg seg4" role="group" aria-label="Verdeling">'+DL_SPLITS.map(([k,n])=>'<button type="button" data-act="dx-split" data-v="'+k+'" aria-pressed="'+(x.split===k)+'">'+n+'</button>').join('')+'</div></div>'+
+      '<div class="dl-mems">'+ms.map(m=>'<div class="dl-mem'+(DX.on[m.id]?'':' off')+'"><input type="checkbox" id="dxOn_'+esc(m.id)+'" data-act="dx-on" data-id="'+esc(m.id)+'"'+(DX.on[m.id]?' checked':'')+'><label for="dxOn_'+esc(m.id)+'">'+esc(m.name)+'</label>'+
+        (x.split==='gelijk'?'<span class="s" data-dxs="'+esc(m.id)+'"></span>':'<input inputmode="decimal" placeholder="'+unit+'" value="'+esc(DX.val[m.id])+'" data-dxv="'+esc(m.id)+'" aria-label="'+esc(m.name)+'"'+(DX.on[m.id]?'':' disabled')+'><span class="s" data-dxs="'+esc(m.id)+'"></span>')+'</div>').join('')+'</div>')+
+    '<div class="dl-rest" id="dxRest" role="status"></div>'+
+    (DX.err?'<div class="err" role="alert">'+esc(DX.err)+'</div>':'')+
+    '<button class="btn primary dl-submit" type="submit">Opslaan</button>';
+  if(!DX.isNew)h+=DX.confirmDel?'<div class="actions dl-center"><span class="small">Definitief verwijderen?</span><button class="btn small danger" type="button" data-act="dx-del">Ja, verwijderen</button><button class="btn small" type="button" data-act="dx-delno">Nee</button></div>':'<button class="btn ghost danger dl-center" type="button" data-act="dx-delask">Boeking verwijderen</button>';
+  document.getElementById('sheetRoot').innerHTML=h+'</form></div></div>';
+  dxLive();
+}
+// Toont live het aandeel per persoon en of de verdeling klopt
+function dxLive(){
+  if(!DX)return; dxRead(); const r=dxBuild(), sh=!r.err&&r.t.type!=='terug'?dlShares(r.t):{};
+  document.querySelectorAll('#dxForm [data-dxs]').forEach(el=>{const c=sh[el.dataset.dxs];el.textContent=c!=null?fmt(c/100):''});
+  const box=document.getElementById('dxRest'); if(!box)return;
+  box.hidden=!String(DX.t.amount||'').trim(); box.textContent=r.err||r.ok; box.classList.toggle('bad',!!r.err);
+}
+async function submitDx(){
+  if(!DX)return; dxRead(); const r=dxBuild();
+  if(r.err){DX.err=r.err;drawDx();return}
+  if(r.t.type!=='terug'&&!r.t.desc){DX.err='Geef een omschrijving.';drawDx();return}
+  const isNew=DX.isNew, ok=await save('prognose',DX.t.id||('gtx-'+newId()),r.t);
+  if(!ok||!DX)return;
+  closeSheet(false); toast(isNew?'Boeking toegevoegd':'Boeking bijgewerkt');
+}
+// Een voorgestelde terugbetaling afvinken: wordt een boeking Terugbetaling
+async function dlPay(i){
+  const g=dlGroups().find(x=>x.id===ui.dg); if(!g)return;
+  const p=dlSettle(dlBalances(g))[i]; if(!p)return;
+  if(await save('prognose','gtx-'+newId(),{kind:'gtx',group:g.id,type:'terug',desc:'Terugbetaling',amount:p.cents/100,date:todayStr(),by:p.from,to:p.to,created:Date.now()}))toast(dlName(g,p.from)+' betaalde '+fmt(p.cents/100)+' aan '+dlName(g,p.to));
+}
+function dlFab(){const g=dlGroups().find(x=>x.id===ui.dg); g?openDx(g,null):openGroup(null)}
+
 /* ---------- Menu Meer (iPhone) ---------- */
 let MORE=false;
 function drawMore(){
@@ -2058,6 +2328,7 @@ function drawMore(){
   const act=(a,label,icon)=>'<button type="button" data-act="'+a+'">'+I(icon)+label+'</button>';
   document.getElementById('sheetRoot').innerHTML='<div class="scrim'+(first?' slide-in':'')+'" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="moreT"><div class="shead"><h2 id="moreT">Meer</h2><button class="iconbtn" type="button" data-act="close" aria-label="Sluiten"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="morelist">'+
     go('sales','Sales','<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>')+
+    go('delen','Delen','<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2A5 5 0 0 1 21 19"/>')+
     go('abonnementen','Abonnementen','<path d="M4 7h16M4 12h16M4 17h10"/>')+
     go('balans','Balans','<path d="M12 3v18M5 7h14M3 14l2-6 2 6a2 2 0 0 1-4 0zM17 14l2-6 2 6a2 2 0 0 1-4 0z"/>')+
     '<div class="sep"></div>'+
@@ -2242,7 +2513,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('click',async e=>{
   const el=e.target.closest('[data-act]'); if(!el)return; const act=el.dataset.act;
-  if(act==='scrim'){if(e.target===el){if(F)askCloseSheet(); else if(SF)askCloseSale(); else if(MORE)closeMore(); else closeSheet(true)}return}
+  if(act==='scrim'){if(e.target===el){if(F)askCloseSheet(); else if(SF)askCloseSale(); else if(DX)askCloseDx(); else if(MORE)closeMore(); else closeSheet(true)}return}
   if(['setm','sety','fp','fc','fs','fq','sp','sq','lay-move'].includes(act))return;
   if(act.startsWith('lay-')&&ui.lay&&!['lay-save','lay-cancel','lay-show'].includes(act)){await layAction(act,el);return}
   switch(act){
@@ -2273,6 +2544,25 @@ document.addEventListener('click',async e=>{
     case 'sper': {const f=ui.sf,d=+el.dataset.d; if(f.year==='all')break; if(f.month==='all')f.year=String(+f.year+d); else {let y=+f.year,m=+f.month+d; if(m<1){m=12;y--} if(m>12){m=1;y++} f.year=String(y);f.month=String(m)} setPeriod(f.year,f.month); render()} break;
     case 'pnow': setPeriod(now.getFullYear(),now.getMonth()+1); render(); break;
     case 'pack-new': openPack(); break;
+    case 'dg-new': openGroup(null); break;
+    case 'dg-open': ui.dg=el.dataset.id; ui.dtab='uitgaven'; render(); window.scrollTo(0,0); break;
+    case 'dg-back': ui.dg=null; render(); break;
+    case 'dg-edit': {const g=dlGroups().find(x=>x.id===ui.dg); if(g)openGroup(g)} break;
+    case 'dg-add': readGroup(); DG.g.members.push({id:'m'+newId().slice(0,6),name:''}); drawGroup(); {const L=document.querySelectorAll('#dgForm [data-dgm]'); if(L.length)L[L.length-1].focus()} break;
+    case 'dg-rm': readGroup(); DG.g.members.splice(+el.dataset.i,1); drawGroup(); break;
+    case 'dg-delask': readGroup(); DG.confirmDel=true; drawGroup(); break;
+    case 'dg-delno': readGroup(); DG.confirmDel=false; drawGroup(); break;
+    case 'dg-del': await deleteGroup(); break;
+    case 'dtab': ui.dtab=el.dataset.v; render(); break;
+    case 'dx-new': dlFab(); break;
+    case 'dx-edit': {const g=dlGroups().find(x=>x.id===ui.dg), t=S.prognose.find(x=>x.id===el.dataset.id); if(g&&t)openDx(g,t)} break;
+    case 'dx-type': dxRead(); DX.t.type=el.dataset.v; DX.err=''; drawDx(); break;
+    case 'dx-split': dxRead(); DX.t.split=el.dataset.v; DX.err=''; if(DX.t.split==='aandeel')Object.keys(DX.on).forEach(i=>{if(DX.on[i]&&!DX.val[i])DX.val[i]='1'}); drawDx(); break;
+    case 'dx-on': dxRead(); DX.on[el.dataset.id]=el.checked; if(el.checked&&DX.t.split==='aandeel'&&!DX.val[el.dataset.id])DX.val[el.dataset.id]='1'; drawDx(); break;
+    case 'dx-delask': dxRead(); DX.confirmDel=true; drawDx(); break;
+    case 'dx-delno': dxRead(); DX.confirmDel=false; drawDx(); break;
+    case 'dx-del': {const id=DX.t.id; if(id&&await remove('prognose',id)){closeSheet(false); toast('Boeking verwijderd')}} break;
+    case 'dx-pay': await dlPay(+el.dataset.i); break;
     case 'pack-del': {const id=el.dataset.id; ui.confirm=null; if(await remove('prognose',id))toast('Aankoop verpakking verwijderd'); else render()} break;
     case 'more-go': closeSheet(false); if(location.hash==='#'+el.dataset.h)route(); else location.hash=el.dataset.h; break;
     case 'more-export': closeSheet(false); exportData(); break;
@@ -2319,7 +2609,7 @@ document.addEventListener('click',async e=>{
     case 'potedit': ui.potEdit=ui.potEdit===el.dataset.id?null:el.dataset.id; render(); break;
     case 'baladd': {const id=newId(); const order=Math.max(0,...S.balance.map(b=>b.order||0))+1; await save('balance',id,{side:el.dataset.side,group:el.dataset.group,name:el.dataset.side==='schuld'?'Nieuwe schuld':'Nieuw bezit',value:0,order}); } break;
     case 'baldel': {const id=el.dataset.id; ui.confirm=null; const rest=S.balance.filter(b=>b.id!==id); await remove('balance',id); await snapshotNetworth(rest); toast('Post verwijderd')} break;
-    case 'close': if(F)askCloseSheet(); else if(SF)askCloseSale(); else if(MORE)closeMore(); else closeSheet(true); break;
+    case 'close': if(F)askCloseSheet(); else if(SF)askCloseSale(); else if(DX)askCloseDx(); else if(MORE)closeMore(); else closeSheet(true); break;
     case 'qcat': readSheet(); F.t.category=el.dataset.v; if(isSaveCat(F.t.category))F.t.potOut=''; else F.t.potIn=''; drawSheet(); break;
     case 'stype': readSheet(); F.t.type=el.dataset.v; if(F.t.type==='inkomen'&&groupOf(F.t.category).kind!=='inkomen')F.t.category=N('Netto loon 1'); if(F.t.type==='uitgave'&&(groupOf(F.t.category).kind!=='uitgave'||!CAT_GROUP[F.t.category]))F.t.category=N('Boodschappen'); if(F.t.type===TERUG&&terugCat(F.t.category)!==F.t.category)F.t.category=terugCat(N('Boodschappen')); if(F.t.type==='overboeking'){F.t.potOut=F.t.potOut||'rekening';F.t.potIn=F.t.potIn||''} F.err=''; drawSheet(); break;
     case 'rmrc': readSheet(); F.removeReceipt=true; if(F.newReceipt){assets&&assets.delete(F.newReceipt.id).catch(()=>{});F.newReceipt=null} drawSheet(); break;
@@ -2331,11 +2621,13 @@ document.addEventListener('click',async e=>{
     case 'theme-toggle': toggleTheme(); render(); break;
   }
 });
-document.getElementById('fab').addEventListener('click',()=>ui.view==='sales'?openSale(null):openSheet(null,null));
+document.getElementById('fab').addEventListener('click',()=>ui.view==='sales'?openSale(null):ui.view==='delen'?dlFab():openSheet(null,null));
 document.addEventListener('submit',e=>{e.preventDefault();
   if(e.target.id==='loginForm'){signIn();return}
   if(e.target.id==='saleForm'){submitSale();return}
   if(e.target.id==='packForm'){submitPack();return}
+  if(e.target.id==='dgForm'){submitGroup();return}
+  if(e.target.id==='dxForm'){submitDx();return}
   if(e.target.id==='txForm'){submitSheet();return}
   if(e.target.id==='pwForm'){submitPw();return}
   if(e.target.dataset.form==='pbulk'){const p=getPlan();if(!p)return;const fd=new FormData(e.target);const from=+fd.get('from');const a=parseAmount(fd.get('amt'));if(!isFinite(a)||a<0){toast('Vul een geldig bedrag in, bijvoorbeeld 1500.');return}
@@ -2380,6 +2672,7 @@ document.addEventListener('change',async e=>{
 });
 document.addEventListener('input',e=>{const el=e.target;if(el.dataset&&(el.dataset.pedit||el.dataset.pstart)){liveProg();clearTimeout(progT);progT=setTimeout(commitProg,800)}});
 document.addEventListener('keydown',e=>{const el=e.target;if(e.key==='Enter'&&el.dataset&&el.dataset.pedit){e.preventDefault();const n=document.querySelector('#main [data-pedit="'+el.dataset.pedit+'"][data-i="'+(+el.dataset.i+1)+'"]');if(n){n.focus();n.select()}else el.blur()}});
+document.addEventListener('input',e=>{if(DX&&e.target.closest('#dxForm'))dxLive()});
 document.addEventListener('input',e=>{const el=e.target;if(SF&&el.dataset&&(el.dataset.sf||el.id==='sfSellQty')){readSaleForm();const p=document.getElementById('sfProfit');if(p)p.textContent=fmt(saleFormProfit())}});
 let sqT=null;
 document.addEventListener('input',e=>{if(e.target.dataset.act==='sq'){ui.sf.q=e.target.value;clearTimeout(sqT);sqT=setTimeout(()=>{const pos=e.target.selectionStart;render();const n=document.getElementById('sq');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}},250)}});
@@ -2443,7 +2736,7 @@ function togglePv(){
 if(lsGet('bf-pv')==='1')document.documentElement.classList.add('pv');
 
 /* ---------- Routering ---------- */
-const VIEWS=['dashboard','transacties','jaar','potjes','balans','import','abonnementen','sales'];
+const VIEWS=['dashboard','transacties','jaar','potjes','balans','import','abonnementen','sales','delen'];
 // Oude adressen blijven werken: #inkomsten toont Transacties met de filter Inkomsten, #prognose de prognose onder Spaarpotjes.
 function route(){
   let h=(location.hash||'').slice(1), to=null;
@@ -2457,7 +2750,7 @@ function route(){
 /* v68 (29/11): pagina's schuiven opzij bij het wisselen van scherm (Bjorns vraag). Richting volgt de volgorde van het menu:
    naar een icoon rechts = nieuwe pagina komt van rechts, naar links = van links. Alleen de inhoud schuift, de menubalk blijft staan.
    Gebruikt de View Transitions-API (Safari 18+, Chrome); zonder die API (of met 'beperk beweging') wisselt de pagina zoals vroeger. */
-const SLIDE_ORDER=['dashboard','transacties','jaar','potjes','sales','abonnementen','balans','import'];
+const SLIDE_ORDER=['dashboard','transacties','jaar','potjes','sales','delen','abonnementen','balans','import'];
 function slideTo(prev,next,go){
   const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(!prev||prev===next||authState!=='in'||reduce||!document.startViewTransition){go();return}
