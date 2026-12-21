@@ -674,10 +674,11 @@ table.tx th,table.yr th,.bgroup,.cphead{font-size:12.5px}
     <a href="#dashboard" data-nav="dashboard"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>Dashboard</a>
     <a href="#transacties" data-nav="transacties"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Transacties</a>
     <a href="#jaar" data-nav="jaar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 13h2M14 13h2M8 17h2M14 17h2"/></svg>Jaaroverzicht</a>
+    <a href="#abonnementen" data-nav="abonnementen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Abonnementen</a>
     <a href="#potjes" data-nav="potjes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 9h14l-1.2 11H6.2zM9 9V7a3 3 0 0 1 6 0v2"/></svg>Spaarpotjes</a>
+    <a href="#delen" data-nav="delen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2A5 5 0 0 1 21 19"/></svg>Samen</a>
     <a href="#balans" data-nav="balans"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M5 7h14M3 14l2-6 2 6a2 2 0 0 1-4 0zM17 14l2-6 2 6a2 2 0 0 1-4 0z"/></svg>Balans</a>
     <a href="#sales" data-nav="sales"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Sales</a>
-    <a href="#delen" data-nav="delen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2A5 5 0 0 1 21 19"/></svg>Delen</a>
     <button class="sidemore" type="button" data-act="more"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>Meer</button>
   </nav>
 
@@ -2086,7 +2087,7 @@ async function submitPack(){
   closeSheet(false); toast('Aankoop verpakking bewaard · '+fmt(packUnit())+' per stuk');
 }
 
-/* ---------- Delen (v103) ----------
+/* ---------- Samen (v103 als Delen, naam Samen sinds v104; adres en data heten nog delen/groep/gtx) ----------
    Gedeelde uitgaven per groep, zoals Tricount. Staat los, zoals Sales: telt niet mee in het dashboard of in Transacties.
    Groep:   soort prognose, id groep-…  {kind:'groep', name, members:[{id, name, me}], created}
    Boeking: soort prognose, id gtx-…    {kind:'gtx', group, type:'uitgave'|'inkomen'|'terug', desc, amount, date, by, to,
@@ -2164,7 +2165,7 @@ function viewDelen(){
   return g?viewGroup(g):viewGroups(gs);
 }
 function viewGroups(gs){
-  let h='<div class="head"><div><h1>Delen</h1><div class="sub">Gedeelde uitgaven bijhouden en vereffenen</div></div><div class="actions"><button class="btn primary onlywide" type="button" data-act="dg-new">'+ICON.plus+'Nieuwe groep</button></div></div>';
+  let h='<div class="head"><div><h1>Samen</h1><div class="sub">Gedeelde uitgaven bijhouden en vereffenen</div></div><div class="actions"><button class="btn primary onlywide" type="button" data-act="dg-new">'+ICON.plus+'Nieuwe groep</button></div></div>';
   h+='<div class="list">'+(gs.length?gs.map(g=>{
     const me=dlMe(g), b=dlBalances(g), n=me&&b[me]?b[me].net:0;
     return '<button class="li" type="button" data-act="dg-open" data-id="'+esc(g.id)+'"><span class="t"><b>'+esc(g.name)+'</b><span>'+(g.members||[]).map(m=>esc(m.name)).join(', ')+'</span></span>'+
@@ -2327,11 +2328,13 @@ function drawMore(){
   const go=(v,label,icon)=>'<button type="button" data-act="more-go" data-h="'+v+'"'+(ui.view===v?' class="cur" aria-current="page"':'')+'>'+I(icon)+label+'</button>';
   const act=(a,label,icon)=>'<button type="button" data-act="'+a+'">'+I(icon)+label+'</button>';
   document.getElementById('sheetRoot').innerHTML='<div class="scrim'+(first?' slide-in':'')+'" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="moreT"><div class="shead"><h2 id="moreT">Meer</h2><button class="iconbtn" type="button" data-act="close" aria-label="Sluiten"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="morelist">'+
+    // v104 (Bjorns vraag 21/12): op de laptop staan Sales, Delen, Abonnementen en Balans niet meer in Meer (wel in de zijbalk); op de gsm blijft Meer zoals het was
+    (isWide()?'':
     go('sales','Sales','<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>')+
-    go('delen','Delen','<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2A5 5 0 0 1 21 19"/>')+
+    go('delen','Samen','<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2A5 5 0 0 1 21 19"/>')+
     go('abonnementen','Abonnementen','<path d="M4 7h16M4 12h16M4 17h10"/>')+
     go('balans','Balans','<path d="M12 3v18M5 7h14M3 14l2-6 2 6a2 2 0 0 1-4 0zM17 14l2-6 2 6a2 2 0 0 1-4 0z"/>')+
-    '<div class="sep"></div>'+
+    '<div class="sep"></div>')+
     act('more-dash','Dashboard indelen','<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>')+
     act('more-export','Back-up maken','<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>')+
     go('import','Back-up terugzetten','<path d="M12 21V9M7 14l5-5 5 5M5 3h14"/>')+
@@ -2750,7 +2753,7 @@ function route(){
 /* v68 (29/11): pagina's schuiven opzij bij het wisselen van scherm (Bjorns vraag). Richting volgt de volgorde van het menu:
    naar een icoon rechts = nieuwe pagina komt van rechts, naar links = van links. Alleen de inhoud schuift, de menubalk blijft staan.
    Gebruikt de View Transitions-API (Safari 18+, Chrome); zonder die API (of met 'beperk beweging') wisselt de pagina zoals vroeger. */
-const SLIDE_ORDER=['dashboard','transacties','jaar','potjes','sales','delen','abonnementen','balans','import'];
+const SLIDE_ORDER=['dashboard','transacties','jaar','abonnementen','potjes','delen','balans','sales','import'];
 function slideTo(prev,next,go){
   const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(!prev||prev===next||authState!=='in'||reduce||!document.startViewTransition){go();return}
