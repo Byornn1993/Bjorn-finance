@@ -773,7 +773,7 @@ const terugCat=c=>CAT_GROUP[c]&&groupOf(c).kind==='uitgave'&&!isSaveCat(c)?c:'Ov
 const S={tx:[],pots:[],balance:[],networth:[],prognose:[],loaded:{tx:false,pots:false,balance:false,networth:false,prognose:false}};
 applyLayout();
 let dbState='wachten';
-const now=new Date();
+let now=new Date(); // render() ververst dit (v107)
 const ui={view:'dashboard',y:now.getFullYear(),m:now.getMonth()+1,
   f:{q:'',year:String(now.getFullYear()),month:String(now.getMonth()+1),type:'all',cat:'all'},showF:false,sort:{k:'date',d:'desc'},
   confirm:null,potEdit:null,pendingRender:false,dash:null,
@@ -792,9 +792,11 @@ function parseAmount(s){
   if(typeof s==='number')return s;
   s=String(s||'').replace(/[€\s]/g,'');
   if(!s)return NaN;
-  if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');
+  if(s.includes(',')||/^[-+−]?\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'').replace(',','.'); // v107: 1.500 = 1500
   return parseFloat(s);
 }
+// Procenten en aandelen (Samen): daar is een punt altijd een komma (33.333 = 33,333)
+const parseNum=s=>parseFloat(String(s==null?'':s).replace(/\s/g,'').replace(',','.'));
 // Getypte tekst (bijv. "12,50" na het wisselen van categorie) blijft zoals hij is; alleen echte getallen worden opgemaakt.
 const amtStr=v=>(v==null||v==='')?'':typeof v==='string'?v:String(round2(v)).replace('.',',');
 // Transactielijst: altijd 2 decimalen en duizendtallen (4.000,00); inkomsten met een plus ervoor.
@@ -899,11 +901,18 @@ function calcStats(y,m){
   r.levPct=inkNieuw?r.levenskosten/inkNieuw:0;
   return r;
 }
-function potBalance(p){
+function potBalance(p,until){ // until (v107) = stand t.e.m. die datum; leeg = alles
   let b=+p.startBalance||0; const from=p.startDate||'0000';
-  for(const t of S.tx){ if(!t.date||t.date<from)continue; const a=+t.amount||0;
+  for(const t of S.tx){ if(!t.date||t.date<from||(until&&t.date>until))continue; const a=+t.amount||0;
     if(t.potIn===p.id)b+=a; if(t.potOut===p.id)b-=a; }
   return b;
+}
+// v107: potjes samen eind maand m. Voorbije maand = stand van toen; deze en latere maanden = de stand van nu.
+// null = in die maand hield Aurum de potjes nog niet bij (vóór "Stand op datum").
+function potsAt(y,m){
+  const k=y+'-'+String(m).padStart(2,'0'), past=k<todayStr().slice(0,7), end=k+'-31';
+  const L=past?S.pots.filter(p=>(p.startDate||'0000')<=end):S.pots;
+  return past&&S.pots.length&&!L.length?null:round2(L.reduce((a,p)=>a+potBalance(p,past?end:''),0));
 }
 function potTx(p){return S.tx.filter(t=>t.potIn===p.id||t.potOut===p.id).sort((a,b)=>b.date.localeCompare(a.date))}
 // Bank- en spaarrekening rekent mee: potjes + eindsaldo van de huidige maand (zoals Saldo rekening op het dashboard).
@@ -928,7 +937,7 @@ const cacheKey=()=>'bf-data-'+(session?session.user.id:'');
 const outKey=()=>'bf-outbox-'+(session?session.user.id:'');
 function getOutbox(){try{return JSON.parse(lsGet(outKey())||'[]')}catch(e){return []}}
 function setOutbox(L){lsSet(outKey(),JSON.stringify(L))}
-function queueOp(op){op.at=Date.now()+Math.random();const L=getOutbox().filter(o=>!(o.col===op.col&&o.id===op.id));L.push(op);setOutbox(L)}
+function queueOp(op){editRev++; op.at=Date.now()+Math.random();const L=getOutbox().filter(o=>!(o.col===op.col&&o.id===op.id));L.push(op);setOutbox(L)}
 function dropQueued(col,id){const L=getOutbox();const R=L.filter(o=>!(o.col===col&&o.id===id));if(R.length!==L.length)setOutbox(R)}
 let cacheT=null;
 function saveCache(){clearTimeout(cacheT);cacheT=setTimeout(()=>{if(!session||dbState!=='ok')return;const d={};for(const c of COLS)d[c]=S[c];lsSet(cacheKey(),JSON.stringify({at:ui.loadedAt||Date.now(),d}))},400)}
@@ -938,6 +947,9 @@ function loadCache(){
 }
 function applyOutbox(){for(const o of getOutbox()){if(o.op==='delete')S[o.col]=S[o.col].filter(x=>x.id!==o.id);else putLocal(o.col,o.id,o.full)}}
 async function runOp(o){
+  try{return await sendOp(o)}finally{editRev++}
+}
+async function sendOp(o){
   const go=()=>o.op==='delete'?sb.from('items').delete().eq('soort',o.col).eq('id',o.id):sb.from('items').upsert({user_id:session.user.id,soort:o.col,id:o.id,gegevens:o.full},{onConflict:'user_id,soort,id'});
   let r=await go();
   if(r.error&&/jwt|token/i.test(String(r.error.message||''))){await sb.auth.refreshSession().catch(()=>{});r=await go()}
@@ -988,12 +1000,13 @@ async function fetchAll(){
   }
   return rows;
 }
-let loading=null;
+let loading=null, editRev=0; // editRev (v107): telt elke eigen wijziging
 async function loadAll(quiet){
   if(!session)return; if(loading)return loading;
   loading=(async()=>{
     try{
-      const rows=await fetchAll();
+      let rev, rows, tries=0;
+      do{rev=editRev; rows=await fetchAll()}while(rev!==editRev&&++tries<3);
       for(const c of COLS)S[c]=[];
       for(const r of rows){ if(S[r.soort])S[r.soort].push(Object.assign({},r.gegevens,{id:r.id})) }
       for(const c of COLS){sortCol(c);S.loaded[c]=true}
@@ -1334,7 +1347,7 @@ let splashRenderT=0;
 function splashBusy(){const sp=document.getElementById('splash');return sp&&!sp.dataset.out&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)?Math.max(0,1950-performance.now()):0}
 function render(){
   const sw=splashBusy(); if(sw>0){if(!splashRenderT)splashRenderT=setTimeout(()=>{splashRenderT=0;render()},sw);return}
-  clearStats();
+  now=new Date(); clearStats();
   const main=document.getElementById('main');
   document.querySelectorAll('[data-nav]').forEach(a=>{const on=a.dataset.nav===ui.view;on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
   const mb=document.querySelector('[data-navmore]'); if(mb)mb.classList.toggle('on',['sales','delen','abonnementen','balans','import'].includes(ui.view));
@@ -1366,19 +1379,20 @@ function monthNav(){
 // Dashboardkaart: wat je dit jaar spaarde, per potje en per spaarcategorie (zelfde regels als het jaaroverzicht).
 /* ---------- Abonnementen ---------- */
 // Alles in Abonnementen en Internet & TV & GSM, één regel per omschrijving. Per maand = wat in de maand van de
-// laatste betaling betaald werd. Actief = betaald in de laatste maand waarin abonnementen staan (ook vooruit ingegeven);
-// anders lijkt het gestopt en telt het niet mee.
+// laatste betaling betaald werd. Actief = laatste betaling hoogstens SUB_DAYS dagen geleden (een maand + een week speling),
+// of al vooruit ingegeven; anders lijkt het gestopt en telt het niet mee. v107: hing vroeger af van de laatst ingegeven maand,
+// waardoor één abonnement voor volgende maand alle andere op gestopt zette.
 const isSubCat=c=>(c||'').startsWith('Abonnementen')||c===N('Abonnementen (streaming, sport, etc.)')||c===N('Internet & TV & GSM'); // v80: ook na hernoemen
-let subsRef='';
+const SUB_DAYS=38;
+const subActive=d=>(new Date(todayStr()+'T12:00:00')-new Date(d+'T12:00:00'))/864e5<=SUB_DAYS;
 function subsList(){
-  const g={}; subsRef='';
-  for(const t of S.tx){if(t.type!=='uitgave'||!isSubCat(t.category)||!t.date)continue; const k=(t.description||t.category).trim().toLowerCase(); (g[k]=g[k]||[]).push(t); if(t.date.slice(0,7)>subsRef)subsRef=t.date.slice(0,7)}
+  const g={};
+  for(const t of S.tx){if(t.type!=='uitgave'||!isSubCat(t.category)||!t.date)continue; const k=(t.description||t.category).trim().toLowerCase(); (g[k]=g[k]||[]).push(t)}
   return Object.values(g).map(L=>{L.sort((a,b)=>a.date.localeCompare(b.date)); const last=L[L.length-1], ym=last.date.slice(0,7);
     const month=round2(L.filter(t=>t.date.startsWith(ym)).reduce((a,t)=>a+(+t.amount||0),0));
-    return {name:(last.description||last.category).trim(),cat:last.category,last,month,year:round2(month*12),n:L.length,active:ym===subsRef}})
+    return {name:(last.description||last.category).trim(),cat:last.category,last,month,year:round2(month*12),n:L.length,active:subActive(last.date)}})
     .sort((a,b)=>b.active-a.active||b.month-a.month);
 }
-const refLabel=()=>subsRef?MONTHS[+subsRef.slice(5,7)-1].toLowerCase()+' '+subsRef.slice(0,4):'';
 const subTotals=L=>{const m=round2(L.filter(s=>s.active).reduce((a,s)=>a+s.month,0));return {m,y:round2(m*12),n:L.filter(s=>s.active).length}};
 const dmy=d=>d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4);
 function subsCard(){
@@ -1392,10 +1406,10 @@ function viewSubs(){
   const row=s=>'<div class="srow'+(s.active?'':' off')+'"><div class="nm"><b>'+esc(s.name)+'</b><span class="small muted">'+esc(s.cat)+' · laatst betaald '+dmy(s.last.date)+(s.active?'':' · lijkt gestopt')+'</span></div>'+
     '<div class="v">'+fmt(s.month)+'<span>per maand</span></div><div class="v">'+fmt(s.year)+'<span>per jaar</span></div></div>';
   const on=L.filter(s=>s.active), off=L.filter(s=>!s.active);
-  let h='<div class="head"><div><h1>Abonnementen</h1><div class="sub">Automatisch uit je transacties: Abonnementen en Internet &amp; TV &amp; GSM'+(L.length?' · actief = betaald in '+refLabel():'')+'</div></div><a class="btn" href="#dashboard">Naar het dashboard</a></div>';
+  let h='<div class="head"><div><h1>Abonnementen</h1><div class="sub">Automatisch uit je transacties: Abonnementen en Internet &amp; TV &amp; GSM'+(L.length?' · actief = betaald in de laatste '+SUB_DAYS+' dagen':'')+'</div></div><a class="btn" href="#dashboard">Naar het dashboard</a></div>';
   h+='<section class="card"><div class="subtot"><span>Actief <b>'+T.n+'</b></span><span>Per maand <b class="num">'+fmt(T.m)+'</b></span><span>Per jaar <b class="num">'+fmt(T.y)+'</b></span></div>'+
     (on.length?on.map(row).join(''):'<div class="empty small">Geen actieve abonnementen.</div>')+'</section>';
-  if(off.length)h+='<section class="card"><h2>Lijkt gestopt</h2><div class="cap">Niet betaald in '+refLabel()+', de laatste maand met abonnementen. Telt niet mee in het totaal.</div>'+off.map(row).join('')+'</section>';
+  if(off.length)h+='<section class="card"><h2>Lijkt gestopt</h2><div class="cap">Langer dan '+SUB_DAYS+' dagen niet betaald. Telt niet mee in het totaal.</div>'+off.map(row).join('')+'</section>';
   h+='<p class="hint">Tip: geef een abonnement elke maand dezelfde omschrijving, dan komt het op één regel.</p>';
   return h;
 }
@@ -1419,10 +1433,10 @@ function viewDash(){
     cashflow:kpi('Vrije cashflow',fmt(netCash(st)),netCash(st)<0?'neg':'',(hasPrev?deltaChip(netCash(st),netCash(pst),true):'')+(st.opname?'<span class="small muted">zonder '+fmt(st.opname)+' uit je potjes</span>':'')), // v101: goud alleen nog op "Over" in de maandkaart
     leven:kpi('Levenskosten',fmt(st.levenskosten),'',(hasPrev?deltaChip(st.levenskosten,pst.levenskosten,false):'')+'<span class="small muted">'+pct(st.levPct)+' van je inkomen</span>'),
     // Alleen in dit vakje: wat je deze maand uit een potje terug naar je rekening haalde, telt als minder gespaard.
-    gespaard:kpi('Gespaard & belegd',fmt(netSave(st)),netSave(st)<0?'neg':'pos',(hasPrev?deltaChip(netSave(st),netSave(pst),true):'')+(st.opname?'<span class="small muted">'+fmt(st.sparen)+' gespaard − '+fmt(st.opname)+' terug naar je rekening</span>':'')+'<span class="small muted">'+pct((st.inkomen-st.carry-st.opname)?netSave(st)/(st.inkomen-st.carry-st.opname):0)+' van je inkomen</span>'),
+    gespaard:kpi('Gespaard & belegd',fmt(netSave(st)),netSave(st)<0?'neg':'pos',(hasPrev?deltaChip(netSave(st),netSave(pst),true):'')+(st.opname?'<span class="small muted">'+fmt(st.sparen)+' gespaard − '+fmt(st.opname)+' terug naar je rekening</span>':'')+'<span class="small muted">'+pct(st.inkomenLoon?netSave(st)/st.inkomenLoon:0)+' van je inkomen</span>'),
     // Saldo rekening = alle spaarpotjes samen + eindsaldo van de gekozen maand; verandert mee met elke transactie.
     // v105: + loon dat deze maand al binnenkwam voor volgende maand (dat staat al op je rekening)
-    saldo:(()=>{const v=round2(totPots+st.eindsaldo+st.loonNext);return kpi('Saldo rekening',fmt(v),v<0?'neg':'','<span class="small muted">potjes '+fmt(totPots)+' + eindsaldo '+fmt(st.eindsaldo)+(st.loonNext?' + loon voor '+MONTHS[nextYm(ui.y,ui.m).m-1].toLowerCase()+' '+fmt(st.loonNext):'')+'</span>')})(),
+    saldo:(()=>{const pots=potsAt(ui.y,ui.m), v=round2((pots||0)+st.eindsaldo+st.loonNext);return kpi('Saldo rekening',fmt(v),v<0?'neg':'','<span class="small muted">'+(pots===null?'zonder potjes (die stonden toen nog niet in Aurum) · ':'potjes '+fmt(pots)+' + ')+'eindsaldo '+fmt(st.eindsaldo)+(st.loonNext?' + loon voor '+MONTHS[nextYm(ui.y,ui.m).m-1].toLowerCase()+' '+fmt(st.loonNext):'')+'</span>')})(),
     vermogen:kpi('Netto vermogen',fmt0(bt.netto),'','<span class="small muted">'+fmt0(bt.activa)+' bezit · '+fmt0(bt.schulden)+' schuld</span>')
   };
   h+='<div class="kpis">'+dashItems('kpi',K)+'</div>';
@@ -1582,7 +1596,8 @@ async function commitProg(){clearTimeout(progT); const d=planFromDom(); if(!d)re
   ui.pendingRender=true; await savePlan(d.plan);
 }
 function lineMulti(series,labels){
-  const W=chartTicks()<8?420:680,H=240,L=52,R=14,T=14,B=26,n=labels.length; // v101: op de gsm smaller getekend, dus hoger op het scherm if(!n)return '';
+  const W=chartTicks()<8?420:680,H=240,L=52,R=14,T=14,B=26,n=labels.length; // v101: op de gsm smaller getekend, dus hoger op het scherm
+  if(!n)return '';
   const max=niceMax(Math.max(1,...series.flatMap(s=>s.vals.concat([s.goal||0]))));
   const sx=i=>n===1?(L+W-R)/2:L+(W-L-R)*i/(n-1), sy=v=>T+(H-T-B)*(1-v/max);
   let g='';
@@ -1922,7 +1937,7 @@ function balRow(b){
   const conf=ui.confirm===b.id;
   return '<div class="brow" data-bid="'+esc(b.id)+'"><input aria-label="Naam" value="'+esc(b.name)+'" data-bedit="name"><input aria-label="Bedrag '+esc(b.name)+'" class="val" inputmode="decimal" value="'+esc(fmt(round2(balValue(b))))+'"'+(b.isAccount?' readonly':'')+' data-bedit="value">'+
     (conf?'<button class="btn small danger" type="button" data-act="baldel" data-id="'+esc(b.id)+'" aria-label="Bevestig verwijderen" style="padding:0 6px">Ja</button>':'<button class="btn small ghost" type="button" data-act="askdel" data-id="'+esc(b.id)+'" aria-label="Verwijder '+esc(b.name)+'" style="padding:0 8px">'+ICON.trash+'</button>')+
-    (b.isAccount?'<span class="small muted" style="grid-column:1/-1;padding:0 8px">Rekent automatisch: potjes + eindsaldo '+MONTHS[new Date().getMonth()].toLowerCase()+' (zoals Saldo rekening op je dashboard)</span>':'')+
+    (b.isAccount?'<span class="small muted" style="grid-column:1/-1;padding:0 8px">Rekent automatisch: potjes + eindsaldo '+MONTHS[new Date().getMonth()].toLowerCase()+' + loon dat al binnen is (zoals Saldo rekening op je dashboard)</span>':'')+
     (b.linkCat?'<span class="small muted" style="grid-column:1/-1;padding:0 8px">Stand '+fmt(b.value)+' op '+fdate(b.linkFrom)+' + elke uitgave '+esc(b.linkCat)+' daarna</span>':'')+
     '</div>';
 }
@@ -2296,7 +2311,7 @@ function dxBuild(){
   if(!on.length)return {t,err:'Vink minstens één persoon aan.'};
   if(x.split==='gelijk'){t.w=Object.fromEntries(on.map(i=>[i,1]));return {t,ok:fmt(a)+' gelijk verdeeld over '+on.length+(on.length===1?' persoon':' personen')}}
   const w={};
-  for(const i of on){const v=parseAmount(DX.val[i]);if(!isFinite(v)||v<0)return {t,err:'Vul een geldige waarde in voor '+dlName(DX.g,i)+'.'};w[i]=x.split==='bedrag'?round2(v):v}
+  for(const i of on){const v=(x.split==='bedrag'?parseAmount:parseNum)(DX.val[i]);if(!isFinite(v)||v<0)return {t,err:'Vul een geldige waarde in voor '+dlName(DX.g,i)+'.'};w[i]=x.split==='bedrag'?round2(v):v}
   t.w=w;
   if(x.split==='bedrag'){const s=on.reduce((n,i)=>n+dlCents(w[i]),0);return s===c?{t,ok:'Verdeeld: '+fmt(s/100)+' van '+fmt(a)}:{t,err:s<c?'Nog te verdelen: '+fmt((c-s)/100):'Te veel verdeeld: '+fmt((s-c)/100)}}
   const s=on.reduce((n,i)=>n+w[i],0);
@@ -2578,7 +2593,7 @@ document.addEventListener('click',async e=>{
     case 'sale-del': {const id=SF.t.id; if(id&&await remove('prognose',id)){closeSheet(false); toast('Artikel verwijderd')}} break;
     case 'sfst': ui.sf.status=el.dataset.v; render(); break;
     case 'sper': {const f=ui.sf,d=+el.dataset.d; if(f.year==='all')break; if(f.month==='all')f.year=String(+f.year+d); else {let y=+f.year,m=+f.month+d; if(m<1){m=12;y--} if(m>12){m=1;y++} f.year=String(y);f.month=String(m)} setPeriod(f.year,f.month); render()} break;
-    case 'pnow': setPeriod(now.getFullYear(),now.getMonth()+1); render(); break;
+    case 'pnow': now=new Date(); setPeriod(now.getFullYear(),now.getMonth()+1); render(); break;
     case 'pack-new': openPack(); break;
     case 'dg-new': openGroup(null); break;
     case 'dg-open': ui.dg=el.dataset.id; ui.dtab='uitgaven'; render(); window.scrollTo(0,0); break;
@@ -2691,7 +2706,7 @@ document.addEventListener('change',async e=>{
   if(el.dataset.edit){const tr=el.closest('tr');const id=tr&&tr.dataset.id;const t=S.tx.find(x=>x.id===id);if(!t)return;const k=el.dataset.edit;let v=el.value;
     const patch={updated:Date.now()};
     if(k==='amount'){v=parseAmount(v);if(!isFinite(v)||v<=0){toast('Ongeldig bedrag');el.value=txAmt(t);return}patch.amount=round2(v)}
-    else if(k==='type'){patch.type=v; if(v==='inkomen'){patch.category=groupOf(t.category).kind==='inkomen'?t.category:'Overige inkomsten';patch.potIn='';patch.potOut=''} else if(v==='uitgave'){if(groupOf(t.category).kind!=='uitgave'||!CAT_GROUP[t.category])patch.category='Overig'} else if(v===TERUG){patch.category=terugCat(t.category);patch.potIn='';patch.potOut=''} else {openSheet(Object.assign({},t,{type:'overboeking',potOut:'rekening',potIn:''}));el.value=t.type;return}}
+    else if(k==='type'){patch.type=v; if(v==='inkomen'){patch.category=groupOf(t.category).kind==='inkomen'?t.category:'Overige inkomsten';patch.potIn='';patch.potOut=''} else if(v==='uitgave'){if(groupOf(t.category).kind!=='uitgave'||!CAT_GROUP[t.category])patch.category=t.potIn&&!t.potOut?SAVE_CAT:'Overig'; if(isSaveCat(patch.category||t.category))patch.potOut=''; else patch.potIn=''} else if(v===TERUG){patch.category=terugCat(t.category);patch.potIn='';patch.potOut=''} else {openSheet(Object.assign({},t,{type:'overboeking',potOut:'rekening',potIn:''}));el.value=t.type;return}}
     else if(k==='category'){patch.category=v; if(isSaveCat(v))patch.potOut=''; else patch.potIn=''}
     else if(k==='date'){if(!v){el.value=t.date;return}patch.date=v}
     else patch[k]=v.trim();
