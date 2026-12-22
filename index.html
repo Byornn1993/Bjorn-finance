@@ -241,6 +241,8 @@ table.tx tfoot td{font-weight:600;background:var(--surface-2);padding:10px 8px}
 .brow input{height:38px;border:1px solid transparent;border-radius:8px;background:transparent;padding:0 8px;width:100%;min-width:0}
 .brow input:hover{border-color:var(--line)} .brow input:focus{border-color:var(--accent);background:var(--surface)}
 .brow input.val{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.loanline{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 0 0 8px} .loanline .btn{flex:none;min-height:44px}
+.loanform{grid-column:1/-1;display:grid;gap:10px;padding:8px}
 .bgroup{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:14px 0 4px}
 .btotal{display:flex;justify-content:space-between;padding:12px 0 2px;font-weight:700;font-family:var(--font-display)}
 .equity{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
@@ -918,7 +920,26 @@ function potTx(p){return S.tx.filter(t=>t.potIn===p.id||t.potOut===p.id).sort((a
 // Bank- en spaarrekening rekent mee: potjes + eindsaldo van de huidige maand (zoals Saldo rekening op het dashboard).
 function accountSaldo(){const d=new Date(), st=stats(d.getFullYear(),d.getMonth()+1);return S.pots.reduce((a,p)=>a+potBalance(p),0)+st.eindsaldo+st.loonNext}
 // Een gekoppelde post (linkCat) telt elke uitgave in die categorie op na de stand van linkFrom, zodra haar datum er is.
+// v108: een lening (b.loan) daalt vanzelf op elke betaaldag. value = openstaand op loan.from; betalingen tellen vanaf de dag erna.
+// loan={pay:maandbedrag, rate:jaarrente in % (leeg = elke betaling gaat volledig van de schuld af), day:betaaldag, from:datum van de stand}.
+// Maandrente = (1+jaarrente)^(1/12)-1, zoals Argenta rekent (nagerekend op het woonkrediet 22/12/2026, op 1 cent na juist).
+function loanDue(from,day,i){ // i-de betaaldag na from; dag 31 = laatste dag van de maand
+  let y=+from.slice(0,4), m=+from.slice(5,7)-1; const at=k=>{const last=new Date(y,m+k+1,0),d=Math.min(day,last.getDate());return last.getFullYear()+'-'+String(last.getMonth()+1).padStart(2,'0')+'-'+String(d).padStart(2,'0')};
+  return at(at(0)>from?i:i+1);
+}
+function loanState(b,today){
+  const L=b.loan, r=L.rate?Math.pow(1+L.rate/100,1/12)-1:0;
+  let v=round2(+b.value||0), now=v, next=null, last=null;
+  for(let i=0;v>0&&i<720;i++){
+    const due=loanDue(L.from,L.day,i), int=round2(v*r);
+    if(L.pay<=int)return{value:now,next:next||due,end:null}; // betaalt niet eens de rente
+    v=round2(Math.max(0,v+int-L.pay)); last=due;
+    if(due<=today)now=v; else if(!next)next=due;
+  }
+  return{value:now,next,end:v>0?null:last};
+}
 function balValue(b){
+  if(b.loan)return loanState(b,todayStr()).value;
   if(b.isAccount)return accountSaldo();
   let v=+b.value||0;
   if(b.linkCat){const today=todayStr();for(const t of S.tx)if(t.type==='uitgave'&&t.category===b.linkCat&&t.date>(b.linkFrom||'')&&t.date<=today)v+=+t.amount||0}
@@ -1927,7 +1948,7 @@ function viewBalance(){
   h+='<div class="grid2"><section class="card"><h2>Bezittingen</h2><div class="cap">Actuele waarde, zelf bij te werken</div><div class="btable">';
   for(const g of groups){h+='<div class="bgroup">'+esc(g)+'</div>'+act.filter(b=>(b.group||'Bezittingen')===g).map(balRow).join('')}
   h+='<div class="btotal"><span>Totaal bezittingen</span><span class="num">'+fmt(bt.activa)+'</span></div></div><div class="actions" style="margin-top:10px"><button class="btn small" type="button" data-act="baladd" data-side="activa" data-group="Vlottende activa">'+ICON.plus+'Vlottend bezit</button><button class="btn small" type="button" data-act="baladd" data-side="activa" data-group="Vaste activa">'+ICON.plus+'Vast bezit</button></div></section>';
-  h+='<section class="card"><h2>Schulden</h2><div class="cap">Openstaand saldo</div><div class="btable">'+sch.map(balRow).join('')+'<div class="btotal"><span>Totaal schulden</span><span class="num">'+fmt(bt.schulden)+'</span></div><div class="btotal"><span>Eigen vermogen</span><span class="num">'+fmt(bt.netto)+'</span></div><div class="btotal"><span>Totaal passiva</span><span class="num">'+fmt(bt.schulden+bt.netto)+'</span></div></div><div class="actions" style="margin-top:10px"><button class="btn small" type="button" data-act="baladd" data-side="schuld" data-group="Schulden">'+ICON.plus+'Schuld</button></div></section></div>';
+  h+='<section class="card"><h2>Schulden</h2><div class="cap">Openstaand saldo. Verschilt het van je bank? Typ het juiste bedrag, dan rekent Aurum daarvandaan verder.</div><div class="btable">'+sch.map(balRow).join('')+'<div class="btotal"><span>Totaal schulden</span><span class="num">'+fmt(bt.schulden)+'</span></div><div class="btotal"><span>Eigen vermogen</span><span class="num">'+fmt(bt.netto)+'</span></div><div class="btotal"><span>Totaal passiva</span><span class="num">'+fmt(bt.schulden+bt.netto)+'</span></div></div><div class="actions" style="margin-top:10px"><button class="btn small" type="button" data-act="baladd" data-side="schuld" data-group="Schulden">'+ICON.plus+'Schuld</button></div></section></div>';
   h+='<section class="card"><h2>Evolutie nettovermogen</h2><div class="cap">Eén meting per maand. De app bewaart die automatisch telkens je hier een waarde aanpast.</div>'+lineChart(S.networth.map(n=>({label:MSHORT[+n.month.slice(5,7)-1]+' '+n.month.slice(2,4),v:+n.netto||0})))+
     (S.networth.length?'<div class="minilist" style="margin-top:10px">'+S.networth.slice().reverse().map(n=>'<div><span>'+MONTHS[+n.month.slice(5,7)-1]+' '+n.month.slice(0,4)+'</span><span class="num">'+fmt0(n.activa)+' − '+fmt0(n.schulden)+' = <b>'+fmt0(n.netto)+'</b></span></div>').join('')+'</div>':'')+'</section>';
   h+='<div class="note">Een nieuwe waarde van je woning of belegging is geen inkomen: pas ze hier aan.</div>';
@@ -1939,7 +1960,23 @@ function balRow(b){
     (conf?'<button class="btn small danger" type="button" data-act="baldel" data-id="'+esc(b.id)+'" aria-label="Bevestig verwijderen" style="padding:0 6px">Ja</button>':'<button class="btn small ghost" type="button" data-act="askdel" data-id="'+esc(b.id)+'" aria-label="Verwijder '+esc(b.name)+'" style="padding:0 8px">'+ICON.trash+'</button>')+
     (b.isAccount?'<span class="small muted" style="grid-column:1/-1;padding:0 8px">Rekent automatisch: potjes + eindsaldo '+MONTHS[new Date().getMonth()].toLowerCase()+' + loon dat al binnen is (zoals Saldo rekening op je dashboard)</span>':'')+
     (b.linkCat?'<span class="small muted" style="grid-column:1/-1;padding:0 8px">Stand '+fmt(b.value)+' op '+fdate(b.linkFrom)+' + elke uitgave '+esc(b.linkCat)+' daarna</span>':'')+
+    (b.side==='schuld'?loanRow(b):'')+
     '</div>';
+}
+function loanRow(b){
+  const L=b.loan;
+  if(ui.loanEdit===b.id)return '<form class="loanform" data-form="loan" data-id="'+esc(b.id)+'"><div class="row2">'+
+    '<label class="field">Per maand<input name="pay" inputmode="decimal" value="'+esc(L?amtStr(L.pay):'')+'"></label>'+
+    '<label class="field">Dag van de maand<input name="day" inputmode="numeric" value="'+esc(L?L.day:'')+'"></label>'+
+    '<label class="field">Jaarrente in %<input name="rate" inputmode="decimal" value="'+esc(L&&L.rate?String(L.rate).replace('.',','):'')+'"></label></div>'+
+    '<span class="hint">Dag 31 is de laatste dag van de maand. Laat de rente leeg als elke betaling volledig van het bedrag afgaat.</span>'+
+    '<div class="actions"><button class="btn small primary" type="submit">Bewaren</button><button class="btn small" type="button" data-act="loanedit" data-id="">Annuleren</button>'+
+    (L?'<button class="btn small ghost" type="button" data-act="loanstop" data-id="'+esc(b.id)+'">Niet meer vanzelf</button>':'')+'</div></form>';
+  let txt='';
+  if(L){const s=loanState(b,todayStr());
+    txt=s.value<=0?'Afbetaald'+(s.end&&b.value>0?' op '+fdate(s.end):''):
+      'Daalt vanzelf: '+fmt(L.pay)+' per maand, volgende op '+fdate(s.next)+(s.end?'. Laatste betaling '+fdate(s.end):'. Dit dekt de rente niet, kijk het maandbedrag na')}
+  return '<div class="loanline small muted"><span>'+txt+'</span><button class="btn small ghost" type="button" data-act="loanedit" data-id="'+esc(b.id)+'" aria-label="'+(L?'Aflossing aanpassen van ':'Vanzelf laten dalen: ')+esc(b.name)+'">'+(L?'Aanpassen':'Vanzelf laten dalen')+'</button></div>';
 }
 
 // v100: een bedrag op de Balans staat er als € 1.234,56, zoals overal; tijdens het typen alleen het getal.
@@ -2659,6 +2696,8 @@ document.addEventListener('click',async e=>{
     case 'potout': openSheet(null,{type:'overboeking',potOut:el.dataset.id,potIn:'rekening',category:'Overboeking',description:'Opname '+potName(el.dataset.id)}); break;
     case 'potedit': ui.potEdit=ui.potEdit===el.dataset.id?null:el.dataset.id; render(); break;
     case 'baladd': {const id=newId(); const order=Math.max(0,...S.balance.map(b=>b.order||0))+1; await save('balance',id,{side:el.dataset.side,group:el.dataset.group,name:el.dataset.side==='schuld'?'Nieuwe schuld':'Nieuw bezit',value:0,order}); } break;
+    case 'loanedit': ui.loanEdit=el.dataset.id||null; render(); break;
+    case 'loanstop': {const b=S.balance.find(x=>x.id===el.dataset.id); if(!b)break; ui.loanEdit=null; await save('balance',b.id,{value:round2(balValue(b)),loan:null,updated:Date.now()},true); toast('Daalt niet meer vanzelf')} break;
     case 'baldel': {const id=el.dataset.id; ui.confirm=null; const rest=S.balance.filter(b=>b.id!==id); await remove('balance',id); await snapshotNetworth(rest); toast('Post verwijderd')} break;
     case 'close': if(F)askCloseSheet(); else if(SF)askCloseSale(); else if(DX)askCloseDx(); else if(MORE)closeMore(); else closeSheet(true); break;
     case 'qcat': readSheet(); F.t.category=el.dataset.v; if(isSaveCat(F.t.category))F.t.potOut=''; else F.t.potIn=''; drawSheet(); break;
@@ -2683,6 +2722,12 @@ document.addEventListener('submit',e=>{e.preventDefault();
   if(e.target.id==='pwForm'){submitPw();return}
   if(e.target.dataset.form==='pbulk'){const p=getPlan();if(!p)return;const fd=new FormData(e.target);const from=+fd.get('from');const a=parseAmount(fd.get('amt'));if(!isFinite(a)||a<0){toast('Vul een geldig bedrag in, bijvoorbeeld 1500.');return}
     const months=p.months.map((m,i)=>i>=from?Object.assign({},m,{planned:round2(a)}):m);savePlan(Object.assign({},p,{months})).then(ok=>ok&&toast('Gepland bedrag aangepast vanaf '+mlabel(months[from].month)));return}
+  if(e.target.dataset.form==='loan'){const b=S.balance.find(x=>x.id===e.target.dataset.id);if(!b)return;const fd=new FormData(e.target);
+    const pay=parseAmount(fd.get('pay')),day=Number(fd.get('day')),rs=String(fd.get('rate')||'').trim(),rate=rs?parseNum(rs.replace('%','')):0;
+    if(!isFinite(pay)||pay<=0){toast('Vul een geldig maandbedrag in.');return}
+    if(!Number.isInteger(day)||day<1||day>31){toast('Vul een dag van 1 tot 31 in.');return}
+    if(!isFinite(rate)||rate<0||rate>25){toast('Vul een geldige rente in, bijvoorbeeld 2,45.');return}
+    save('balance',b.id,{value:round2(balValue(b)),loan:{pay:round2(pay),rate,day,from:todayStr()},updated:Date.now()},true).then(ok=>{if(ok){ui.loanEdit=null;toast('Lening daalt vanzelf');render()}});return}
   if(e.target.dataset.form==='pot'){const id=e.target.dataset.id;const fd=new FormData(e.target);const g=parseAmount(fd.get('goal')),b=parseAmount(fd.get('startBalance'));
     if(!isFinite(g)||g<0||!isFinite(b)){toast('Vul geldige bedragen in.');return}
     save('pots',id,{goal:round2(g),startBalance:round2(b),name:String(fd.get('name')||'').trim()||'Potje',startDate:fd.get('startDate')||todayStr()},true).then(ok=>{if(ok){ui.potEdit=null;toast('Potje bijgewerkt');render()}})}
@@ -2715,7 +2760,7 @@ document.addEventListener('change',async e=>{
     if(k==='value'){const v=parseAmount(el.value);if(b.isAccount)return;
       if(!isFinite(v)||v<0){toast('Ongeldig bedrag');el.value=fmt(round2(balValue(b)));return}
       // een nieuwe stand voor een gekoppelde post geldt vanaf vandaag
-      const patch=Object.assign({value:round2(v),updated:Date.now()},b.linkCat?{linkFrom:todayStr()}:{});
+      const patch=Object.assign({value:round2(v),updated:Date.now()},b.linkCat?{linkFrom:todayStr()}:{},b.loan?{loan:Object.assign({},b.loan,{from:todayStr()})}:{});
       ui.pendingRender=true; await save('balance',id,patch,true);
       await snapshotNetworth(S.balance.map(x=>x.id===id?Object.assign({},x,patch):x)); toast('Balans bijgewerkt')}
     else {ui.pendingRender=true; await save('balance',id,{name:el.value.trim()||b.name},true)}
