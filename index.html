@@ -846,13 +846,32 @@ const LOON_CATS=['Netto loon 1'], LOON_ROW='Loon van vorige maand';
 const isLoonCat=c=>LOON_CATS.map(N).includes(c);
 const isShiftLoon=t=>t.type==='inkomen'&&isLoonCat(t.category);
 const nextYm=(y,m)=>m===12?{y:y+1,m:1}:{y,m:m+1};
+/* v109 (Bjorn, 23/12): zodra het loon van een maand is ingegeven, telt alles vanaf die dag (de loondag zelf ook) voor de volgende
+   maand: uitgaven, terugbetalingen, sparen en ander inkomen. Geldt vanaf december 2026; oudere maanden blijven zoals ze waren.
+   Staat er nog geen loon in de maand, dan telt alles gewoon op zijn eigen datum. Loon vóór de 15de start geen nieuwe maand. */
+const PAYDAY_FROM='2026-12', PAYDAY_MIN=15;
+function payDay(k){ // datum van het eerste loon in maand k (JJJJ-MM), of ''
+  if(k<PAYDAY_FROM)return '';
+  let P=statCache.get('pay');
+  if(!P){P={};for(const t of S.tx)if(t.date&&isShiftLoon(t)&&+t.date.slice(8,10)>=PAYDAY_MIN){const q=t.date.slice(0,7);if(!P[q]||t.date<P[q])P[q]=t.date} statCache.set('pay',P)}
+  return P[k]||'';
+}
+const afterPay=t=>{if(!t.date||isShiftLoon(t))return false; const p=payDay(t.date.slice(0,7)); return !!p&&t.date>=p};
 // Budgetmaand van een transactie: {y,m}
-function budgetYm(t){const y=+t.date.slice(0,4), m=+t.date.slice(5,7); return isShiftLoon(t)?nextYm(y,m):{y,m}}
+function budgetYm(t){const y=+t.date.slice(0,4), m=+t.date.slice(5,7); return isShiftLoon(t)||afterPay(t)?nextYm(y,m):{y,m}}
+const budgetKey=t=>{const b=budgetYm(t);return b.y+'-'+String(b.m).padStart(2,'0')};
+// Lijst in Transacties: een boeking na de loondag staat bij de maand waarvoor ze telt; het loon zelf blijft bij zijn eigen maand.
+const listKey=t=>!t.date?'':afterPay(t)?budgetKey(t):t.date.slice(0,7);
 // Transacties die meetellen voor het budget van maand m (of heel jaar y als m leeg is)
 function txIn(y,m){return S.tx.filter(t=>{if(!t.date)return false; const b=budgetYm(t); return b.y===y&&(!m||b.m===m)})}
 // Loon dat in maand m binnenkwam en pas de volgende maand meetelt; staat al op je rekening zodra de datum er is
 function loonNext(y,m){const k=y+'-'+String(m).padStart(2,'0'), today=todayStr();
   return round2(S.tx.filter(t=>isShiftLoon(t)&&t.date.slice(0,7)===k&&t.date<=today).reduce((a,t)=>a+(+t.amount||0),0))}
+// v109: wat er na de loondag al op of van je rekening ging voor de volgende maand (zonder het loon); hoort bij het saldo van nu
+function restNext(y,m){const k=y+'-'+String(m).padStart(2,'0'), today=todayStr(); let v=0;
+  for(const t of S.tx){if(!t.date||t.date.slice(0,7)!==k||t.date>today||!afterPay(t))continue; const a=+t.amount||0, mk=moveKind(t);
+    if(t.type==='inkomen'||t.type===TERUG||mk==='opname')v+=a; else if(mk==='storting'||(t.type==='uitgave'&&(isSaveCat(t.category)||!t.potOut)))v-=a}
+  return round2(v)}
 // Een lege potIn/potOut bij een overboeking is de rekening.
 function moveKind(t){
   if(t.type!=='overboeking')return null;
@@ -887,7 +906,7 @@ function calcStats(y,m){
     const g=fromPot?'vrij':groupOf(t.category).id; r.groups[g]=(r.groups[g]||0)+a; r.cats[ck]=(r.cats[ck]||0)+a;
   }
   for(const k of ['inkomen','loon','uitgaven','sparen','uitPot','opname','terug'])r[k]=round2(r[k]);
-  r.loonNext=m?loonNext(y,m):0;
+  r.loonNext=m?loonNext(y,m):0; r.restNext=m?restNext(y,m):0;
   r.bruto=r.uitgaven; r.uitgaven=round2(r.bruto-r.terug); // netto uitgaven
   r.carry=round2(carryIn(y,m));
   // v62: geld uit spaarpotjes is geen inkomen (het was al gespaard van je loon). Inkomen = echt inkomen + over van vorige maand.
@@ -918,7 +937,7 @@ function potsAt(y,m){
 }
 function potTx(p){return S.tx.filter(t=>t.potIn===p.id||t.potOut===p.id).sort((a,b)=>b.date.localeCompare(a.date))}
 // Bank- en spaarrekening rekent mee: potjes + eindsaldo van de huidige maand (zoals Saldo rekening op het dashboard).
-function accountSaldo(){const d=new Date(), st=stats(d.getFullYear(),d.getMonth()+1);return S.pots.reduce((a,p)=>a+potBalance(p),0)+st.eindsaldo+st.loonNext}
+function accountSaldo(){const d=new Date(), st=stats(d.getFullYear(),d.getMonth()+1);return S.pots.reduce((a,p)=>a+potBalance(p),0)+st.eindsaldo+st.loonNext+st.restNext}
 // Een gekoppelde post (linkCat) telt elke uitgave in die categorie op na de stand van linkFrom, zodra haar datum er is.
 // v108: een lening (b.loan) daalt vanzelf op elke betaaldag. value = openstaand op loan.from; betalingen tellen vanaf de dag erna.
 // loan={pay:maandbedrag, rate:jaarrente in % (leeg = elke betaling gaat volledig van de schuld af), day:betaaldag, from:datum van de stand}.
@@ -1297,7 +1316,7 @@ function potOptions(sel,withAccount,none){
   for(const p of S.pots)h+='<option value="'+esc(p.id)+'"'+(sel===p.id?' selected':'')+'>'+esc(p.name)+'</option>';
   return h;
 }
-function yearsAvailable(){const ys=new Set([now.getFullYear(),ui.y]);S.tx.forEach(t=>t.date&&ys.add(+t.date.slice(0,4)));return [...ys].sort()}
+function yearsAvailable(){const ys=new Set([now.getFullYear(),ui.y]);S.tx.forEach(t=>{if(t.date){ys.add(+t.date.slice(0,4));ys.add(budgetYm(t).y)}});return [...ys].sort()}
 function deltaChip(cur,prev,goodUp){
   if(prev==null)return '';
   const d=cur-prev; if(Math.abs(d)<0.005)return '<span class="delta flat">gelijk aan vorige maand</span>';
@@ -1448,7 +1467,7 @@ function viewDash(){
   h+='<section class="card msum"><span class="label">'+MONTHS[ui.m-1]+' in één oogopslag</span><div class="msum3"><div><span>Binnen</span><b>'+fa(st.inkomen)+'</b></div><div><span>Uit</span><b>'+fa(st.uitgaven)+'</b></div><div><span>Over</span><b class="'+(st.eindsaldo<0?'neg':'over')+'">'+fa(st.eindsaldo)+'</b></div></div>'+
     '<div class="small muted brnet" style="margin:4px 0 8px">Uitgaven bruto <b class="num">'+fmt(st.bruto)+'</b> · terugbetaald <b class="num">'+fmt(st.terug)+'</b> · netto <b class="num">'+fmt(st.uitgaven)+'</b></div>'+
     '<span class="small muted">'+(st.beschikbaar>0?Math.round(st.uitgaven/st.beschikbaar*100)+'% van wat binnenkwam is uitgegeven of gespaard':'Nog geen inkomen deze maand')+(st.sparen?' · waarvan '+fmt(st.sparen)+' gespaard':'')+(st.loon?' · incl. '+fmt(st.loon)+' loon '+MONTHS[(ui.m+10)%12].toLowerCase():'')+(st.carry?' · incl. '+fmt(st.carry)+' over van vorige maand':'')+(st.uitPotjes?' · '+fmt(st.uitPotjes)+' uit spaarpotjes (geen inkomen)':'')+'</span></section>';
-  h+=dashNotes();
+  h+=dashNotes()+payNote(ui.y,ui.m);
   const K={
     // Alleen in dit vakje: geld dat je uit een potje terug naar je rekening haalde, is geen inkomen en telt niet mee.
     cashflow:kpi('Vrije cashflow',fmt(netCash(st)),netCash(st)<0?'neg':'',(hasPrev?deltaChip(netCash(st),netCash(pst),true):'')+(st.opname?'<span class="small muted">zonder '+fmt(st.opname)+' uit je potjes</span>':'')), // v101: goud alleen nog op "Over" in de maandkaart
@@ -1457,7 +1476,7 @@ function viewDash(){
     gespaard:kpi('Gespaard & belegd',fmt(netSave(st)),netSave(st)<0?'neg':'pos',(hasPrev?deltaChip(netSave(st),netSave(pst),true):'')+(st.opname?'<span class="small muted">'+fmt(st.sparen)+' gespaard − '+fmt(st.opname)+' terug naar je rekening</span>':'')+'<span class="small muted">'+pct(st.inkomenLoon?netSave(st)/st.inkomenLoon:0)+' van je inkomen</span>'),
     // Saldo rekening = alle spaarpotjes samen + eindsaldo van de gekozen maand; verandert mee met elke transactie.
     // v105: + loon dat deze maand al binnenkwam voor volgende maand (dat staat al op je rekening)
-    saldo:(()=>{const pots=potsAt(ui.y,ui.m), v=round2((pots||0)+st.eindsaldo+st.loonNext);return kpi('Saldo rekening',fmt(v),v<0?'neg':'','<span class="small muted">'+(pots===null?'zonder potjes (die stonden toen nog niet in Aurum) · ':'potjes '+fmt(pots)+' + ')+'eindsaldo '+fmt(st.eindsaldo)+(st.loonNext?' + loon voor '+MONTHS[nextYm(ui.y,ui.m).m-1].toLowerCase()+' '+fmt(st.loonNext):'')+'</span>')})(),
+    saldo:(()=>{const pots=potsAt(ui.y,ui.m), v=round2((pots||0)+st.eindsaldo+st.loonNext+st.restNext), nm=MONTHS[nextYm(ui.y,ui.m).m-1].toLowerCase();return kpi('Saldo rekening',fmt(v),v<0?'neg':'','<span class="small muted">'+(pots===null?'zonder potjes (die stonden toen nog niet in Aurum) · ':'potjes '+fmt(pots)+' + ')+'eindsaldo '+fmt(st.eindsaldo)+(st.loonNext?' + loon voor '+nm+' '+fmt(st.loonNext):'')+(st.restNext?(st.restNext<0?' − al uitgegeven voor ':' + al binnen voor ')+nm+' '+fmt(Math.abs(st.restNext)):'')+'</span>')})(),
     vermogen:kpi('Netto vermogen',fmt0(bt.netto),'','<span class="small muted">'+fmt0(bt.activa)+' bezit · '+fmt0(bt.schulden)+' schuld</span>')
   };
   h+='<div class="kpis">'+dashItems('kpi',K)+'</div>';
@@ -1481,9 +1500,15 @@ function viewDash(){
   return h;
 }
 /* ---------- Meldingen op het dashboard ---------- */
-// Vaste lasten: vanaf de 25ste (loondag) gaat het over volgende maand, zowel voor de melding als voor Vaste lasten overnemen.
+// v109: in de maand waarin het loon al binnen is: vanaf wanneer boekingen voor de volgende maand tellen (dashboard en Transacties)
+function payNote(y,m){
+  const k=ymKey(y,m), p=payDay(k); if(!p||ui.dash||k!==todayStr().slice(0,7))return '';
+  const nx=MONTHS[nextYm(y,m).m-1].toLowerCase(), n=S.tx.filter(t=>t.date&&t.date.slice(0,7)===k&&afterPay(t)).length;
+  return '<div class="note nbar"><span>Je loon staat erin sinds '+p.slice(8,10)+'/'+p.slice(5,7)+'. Alles vanaf die dag telt voor <b>'+nx+'</b>'+(n?' ('+n+(n===1?' boeking':' boekingen')+')':'')+'.</span><button class="btn small" type="button" data-act="mnext">Naar '+nx+'</button></div>';
+}
+// Vaste lasten: vanaf je loondag, of ten laatste de 25ste, gaat het over volgende maand, zowel voor de melding als voor Vaste lasten overnemen.
 const COPY_DAY=25;
-function copyTarget(){const d=new Date(); let y=d.getFullYear(), m=d.getMonth()+1; if(d.getDate()>=COPY_DAY){m++; if(m>12){m=1;y++}} return {y,m}}
+function copyTarget(){const d=new Date(); let y=d.getFullYear(), m=d.getMonth()+1; if(d.getDate()>=COPY_DAY||(payDay(ymKey(y,m))&&todayStr()>=payDay(ymKey(y,m)))){m++; if(m>12){m=1;y++}} return {y,m}}
 function dashNotes(){
   if(ui.dash)return '';
   let h='';
@@ -1558,7 +1583,7 @@ function potMoves(month,order){
   const net={}, since=id=>(S.pots.find(p=>p.id===id)||{}).startDate||'0000'; let dep=0;
   const add=(id,v)=>{net[id]=(net[id]||0)+v};
   for(const t of S.tx){
-    if(!t.date||t.date.slice(0,7)!==month)continue;
+    if(!t.date||budgetKey(t)!==month)continue; // v109: sparen na de loondag hoort bij de planning van de volgende maand
     const a=+t.amount||0, from=order.includes(t.potOut)&&t.date>=since(t.potOut)?t.potOut:null, to=order.includes(t.potIn)&&t.date>=since(t.potIn)?t.potIn:null;
     if(from)add(from,-a);
     if(to){add(to,a); if(!order.includes(t.potOut))dep+=a}
@@ -1693,7 +1718,7 @@ function yearData(y){
   const known=new Set(GROUPS.filter(g=>g.kind==='uitgave').flatMap(g=>g.cats));
   const add=(o,k,a)=>{o[k]=(o[k]||0)+a};
   for(const t of S.tx){
-    if(!t.date||+t.date.slice(0,4)!==y)continue; const m=+t.date.slice(5,7)-1, a=+t.amount||0;
+    const lk=listKey(t); if(!lk||+lk.slice(0,4)!==y)continue; const m=+lk.slice(5,7)-1, a=+t.amount||0;
     if(t.type==='inkomen'){add(inc[m],groupOf(t.category).kind==='inkomen'&&CAT_GROUP[t.category]?t.category:'Overige inkomsten',a)
       if(isShiftLoon(t)){const b=budgetYm(t); if(b.y===y)add(inc[b.m-1],LOON_ROW,a)}}
     else if(t.type===TERUG){const c=terugCat(t.category);add(exp[m],known.has(c)?c:'Overig',-a);terugInfo[m]+=a}
@@ -1829,7 +1854,7 @@ function viewYear(){
   t+='</tbody></table></div>';
   h+='<section class="card" style="padding:0;overflow:hidden"><div style="padding:16px 18px 10px"><h2>Overzicht per categorie</h2><div class="cap" style="margin:0">Tik op een bedrag om de transacties te zien'+(isWide()?'':'. Veeg opzij voor alle maanden')+'</div>'+(R?'<div class="note" role="'+(R.msg?'alert':'note')+'" style="margin:10px 0 0">'+(R.msg||'Namen met een slotje vangen transacties zonder categorie op en blijven daarom staan.')+'</div>':'')+'</div>'+t+'</section>'+chart;
   if(tPot)h+='<div class="note">Geld uit je spaarpotjes is geen inkomen: je had het al gespaard van je loon. Het staat daarom apart onder Totaal en telt alleen mee voor het netto saldo.</div>';
-  if(d.inc.some(o=>o[LOON_ROW]||LOON_CATS.some(c=>o[N(c)])))h+='<div class="note">Je loon staat bij de maand van de loonstrook (grijze regel). Je leeft er de maand erna van, dus daar telt het mee: regel '+LOON_ROW+'. Totalen en netto saldo rekenen met die regel, net als het dashboard.</div>';
+  if(d.inc.some(o=>o[LOON_ROW]||LOON_CATS.some(c=>o[N(c)])))h+='<div class="note">Je loon staat bij de maand van de loonstrook (grijze regel). Je leeft er de maand erna van, dus daar telt het mee: regel '+LOON_ROW+'. Totalen en netto saldo rekenen met die regel, net als het dashboard. Sinds december 2026 tellen ook je uitgaven vanaf de dag dat je loon binnenkomt voor de maand erna.</div>';
   if(!active)h+='<div class="note">Voor '+y+' zijn nog geen transacties. Zodra je iets boekt met een datum in '+y+', vult dit overzicht zich vanzelf.</div>';
   return h;
 }
@@ -1840,8 +1865,8 @@ function filteredTx(){
   const f=ui.f; const q=f.q.trim().toLowerCase();
   let L=S.tx.filter(t=>{
     if(f.type!=='all'&&t.type!==f.type)return false;
-    if(f.year!=='all'&&(t.date||'').slice(0,4)!==f.year)return false;
-    if(f.month!=='all'&&+(t.date||'').slice(5,7)!==+f.month)return false;
+    const lk=listKey(t); if(f.year!=='all'&&lk.slice(0,4)!==f.year)return false;
+    if(f.month!=='all'&&+lk.slice(5,7)!==+f.month)return false;
     if(f.cat!=='all'&&t.category!==f.cat&&!(f.cat===SAVE_CAT&&moveKind(t)==='storting'))return false;
     if(q&&!((t.description||'')+' '+(t.category||'')+' '+(t.note||'')).toLowerCase().includes(q))return false;
     return true});
@@ -1868,6 +1893,7 @@ function viewTx(){
     '<select class="sel" id="fs" data-act="fs" aria-label="Sorteren"><option value="date-desc"'+(ui.sort.k+'-'+ui.sort.d==='date-desc'?' selected':'')+'>Nieuwste eerst</option><option value="date-asc"'+(ui.sort.k+'-'+ui.sort.d==='date-asc'?' selected':'')+'>Oudste eerst</option><option value="amount-desc"'+(ui.sort.k+'-'+ui.sort.d==='amount-desc'?' selected':'')+'>Hoogste bedrag</option><option value="amount-asc"'+(ui.sort.k+'-'+ui.sort.d==='amount-asc'?' selected':'')+'>Laagste bedrag</option></select>'+
     (nF?'<button class="btn ghost small" type="button" data-act="freset">Filters wissen</button>':'')+'</div>';
   h+='<div class="chips" role="group" aria-label="Type">'+[['all','Alles'],['uitgave','Uitgaven'],['inkomen','Inkomsten'],['overboeking','Overboekingen'],[TERUG,'Terugbetalingen']].map(([k,n])=>'<button type="button" class="chip" data-act="ft" data-v="'+k+'" aria-pressed="'+(f.type===k)+'">'+n+'</button>').join('')+'</div>';
+  if(f.year!=='all'&&f.month!=='all')h+=payNote(+f.year,+f.month);
   h+='<div class="sumbar"><span>'+periodLabel(f)+' · '+L.length+' transacties</span><span>Inkomsten <b>'+fmt(tin)+'</b></span><span>Uitgaven <b>'+fmt(tout)+'</b></span>'+(tterug?'<span>Terugbetaald <b>'+fmt(tterug)+'</b></span>':'')+(tmove?'<span>Overboekingen <b>'+fmt(tmove)+'</b></span>':'')+'</div>';
   if(!L.length){h+='<div class="list"><div class="empty">Geen transacties gevonden met deze filters.'+(S.tx.length?' Kies een andere periode of pas de filters aan.':' Voeg je eerste transactie toe met de plusknop.')+'</div></div>';return h}
   if(isWide()){
@@ -1892,14 +1918,15 @@ function viewTx(){
       if(ui.sort.k==='date'&&t.date!==last){last=t.date;h+='<div class="daysep">'+fdate(t.date)+'</div>'}
       const g=t.type==='overboeking'?null:groupOf(t.category);
       const col=t.type==='overboeking'?'--c4':g.color;
-            h+='<button class="li" type="button" data-act="edit" data-id="'+esc(t.id)+'"><span class="ic" style="color:var('+col+')" aria-hidden="true"></span><span class="t"><b>'+esc(t.description||t.category||'Overboeking')+'</b><span>'+(t.type==='overboeking'?esc(potName(t.potOut)+' → '+potName(t.potIn)):t.type===TERUG?'Terugbetaling · '+esc(t.category):esc(t.category))+(t.potOut&&t.type==='uitgave'?' · uit '+esc(potName(t.potOut)):'')+(t.potIn&&t.type==='uitgave'?' · naar '+esc(potName(t.potIn)):'')+(isShiftLoon(t)?' · budget '+esc(loonFor(t)):'')+(t.receipt?' · bonnetje':'')+'</span></span><span class="a '+(isPlus(t)?'amt-in':'')+'">'+(isPlus(t)?'+':t.type==='uitgave'?'−':'')+fmt(t.amount)+(ui.sort.k!=='date'?'<span>'+fdate(t.date)+'</span>':'')+'</span></button>';
+            h+='<button class="li" type="button" data-act="edit" data-id="'+esc(t.id)+'"><span class="ic" style="color:var('+col+')" aria-hidden="true"></span><span class="t"><b>'+esc(t.description||t.category||'Overboeking')+'</b><span>'+(t.type==='overboeking'?esc(potName(t.potOut)+' → '+potName(t.potIn)):t.type===TERUG?'Terugbetaling · '+esc(t.category):esc(t.category))+(t.potOut&&t.type==='uitgave'?' · uit '+esc(potName(t.potOut)):'')+(t.potIn&&t.type==='uitgave'?' · naar '+esc(potName(t.potIn)):'')+(isShiftLoon(t)?' · budget '+esc(loonFor(t)):afterPay(t)?' · telt voor '+esc(loonFor(t)):'')+(t.receipt?' · bonnetje':'')+'</span></span><span class="a '+(isPlus(t)?'amt-in':'')+'">'+(isPlus(t)?'+':t.type==='uitgave'?'−':'')+fmt(t.amount)+(ui.sort.k!=='date'?'<span>'+fdate(t.date)+'</span>':'')+'</span></button>';
     }
     h+='</div>';
   }
   return h;
 }
 const loonFor=t=>MONTHS[budgetYm(t).m-1].toLowerCase();
-function potCell(t){
+function potCell(t){const c=potTag(t); return afterPay(t)?c+' <span class="tag">telt voor '+esc(loonFor(t))+'</span>':c}
+function potTag(t){
   if(isShiftLoon(t))return '<span class="tag">budget '+esc(loonFor(t))+'</span>';
   if(t.type==='overboeking')return '<span class="tag">'+esc(potName(t.potOut))+' → '+esc(potName(t.potIn))+'</span>';
   if(t.potIn)return '<span class="tag">naar '+esc(potName(t.potIn))+'</span>';
@@ -2437,14 +2464,14 @@ function copyRows(y,m){
   const src=m===1?ymKey(y-1,12):ymKey(y,m-1), dst=ymKey(y,m), last=new Date(y,m,0).getDate();
   // Dubbel = zelfde categorie met dezelfde omschrijving of hetzelfde bedrag. Staat er al iets anders in die categorie,
   // dan komt de regel er zonder vinkje bij, zodat je zelf beslist.
-  const inDst=S.tx.filter(t=>(t.date||'').startsWith(dst));
+  const inDst=S.tx.filter(t=>listKey(t)===dst);
   const key=t=>t.type+'|'+t.category+'|'+(t.description||'').trim().toLowerCase(), keyA=t=>t.type+'|'+t.category+'|'+round2(+t.amount||0);
   const have=new Set(inDst.map(key).concat(inDst.map(keyA))), cats=new Set(inDst.map(t=>t.type+'|'+t.category));
   const rank=c=>{const g=CAT_GROUP[c];return g?GROUPS.indexOf(g)*100+g.cats.indexOf(c):999};
-  return S.tx.filter(t=>(t.date||'').startsWith(src)&&((t.type==='inkomen'&&/^Netto loon/.test(t.category))||
+  return S.tx.filter(t=>listKey(t)===src&&((t.type==='inkomen'&&/^Netto loon/.test(t.category))||
       (t.type==='uitgave'&&!t.potOut&&(groupOf(t.category).id==='vast'||(isSaveCat(t.category)&&!t.potIn)))))
     .map(t=>{const loon=t.type==='inkomen', vari=COPY_VAR.map(N).includes(t.category), dup=have.has(key(t))||have.has(keyA(t)), maybe=!dup&&cats.has(t.type+'|'+t.category);
-      return {t,loon,vari,dup,maybe,on:!dup&&!maybe&&!loon&&!vari,amount:amtStr(t.amount),date:dst+'-'+String(Math.min(+t.date.slice(8,10)||1,last)).padStart(2,'0')}})
+      return {t,loon,vari,dup,maybe,on:!dup&&!maybe&&!loon&&!vari,amount:amtStr(t.amount),date:dst+'-'+(afterPay(t)?'01':String(Math.min(+t.date.slice(8,10)||1,last)).padStart(2,'0'))}})
     .sort((a,b)=>rank(a.t.category)-rank(b.t.category)||a.t.date.localeCompare(b.t.date));
 }
 function openCopy(fy,fm){
@@ -2557,7 +2584,9 @@ async function submitSheet(){
   F.saving=false;
   if(failedIds.has(id)){drawSheet();flushRender();return} // de database weigerde: blad blijft open met je invoer, melding staat al
   closeSheet(false); flashRow(id); ui.pendingRender=false;
-  toast(wasNew?'Transactie toegevoegd':'Wijziging opgeslagen');
+  clearStats();
+  const nt=Object.assign({id},data), sl=isShiftLoon(nt)&&payDay(nt.date.slice(0,7));
+  toast((wasNew?'Transactie toegevoegd':'Wijziging opgeslagen')+(sl?'. Alles vanaf '+sl.slice(8,10)+'/'+sl.slice(5,7)+' telt voor '+loonFor(nt):afterPay(nt)?', telt voor '+loonFor(nt):''));
   await nextPaint(); scheduleRender();
 }
 const nextPaint=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
